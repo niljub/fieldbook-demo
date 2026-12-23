@@ -76,6 +76,27 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
  .inspection.finder .recap{font-size:14px;line-height:1.3}
  .inspection.finder .source{margin:6px 0;padding:6px 8px}
 }
+.inspection .clues[hidden]{display:none}
+.inspection .details textarea,.sheet textarea{width:100%;box-sizing:border-box;background:#fff;border:1px solid #81948b;color:#14392f;font:16px/1.5 system-ui;padding:10px;margin:6px 0;resize:vertical}
+.sheet textarea{font:15px/1.6 monospace;height:min(44dvh,390px)}
+.sheet footer{display:flex;flex-wrap:wrap;gap:6px}
+.sheet footer button{min-height:44px;padding:7px 10px;color:#fff;background:#163c32;border:0}
+.sheet footer .closeSheet{background:transparent;color:#163c32;text-decoration:underline}
+.sheet.tray h2{font-size:clamp(22px,6vw,31px);margin-bottom:8px}
+.sheet p[role=status]{color:#774019}
+.inspection .details select{min-width:0;max-width:100%}
+@media print{
+ body:has(>.fieldPrint:not(:empty))>*:not(.fieldPrint){display:none!important}
+ body:has(>.fieldPrint:not(:empty)){display:block!important;background:white!important;overflow:visible!important}
+ body:has(>.fieldPrint:not(:empty))::backdrop,.sheet::backdrop{background:transparent!important}
+ .fieldPrint:not(:empty){display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;color:black;font:11pt/1.45 monospace;columns:2;column-gap:24pt;margin:0}
+}
+.sheet.tray p[role=status]{background:none;color:#405748;padding:0;margin:6px 0;font-size:14px}
+@media(max-width:400px){
+ .sheet.tray form{padding:14px}
+ .sheet.tray footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .sheet.tray footer button{font-size:13px;padding:5px 2px;min-width:0}
+}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -304,11 +325,23 @@ function extra(a){const known=a.filter(x=>x!==2);return known.length-new Set(kno
 function byStatus(index){f.selectedIndex=index;q.value='';draw();f.focus()}
 function state(a){let count=a.filter(x=>x!==2).length;return extra(a)>0?'Duplicates':count?'Owned':a.length?'Pending':current().checked?'Missing':'Unchecked'}
 function copyList(){
-let text=catalog[db.s]+" • "+f.value+"\n"+Array.from(cards.children,x=>Number(x.dataset.pos)).map(i=>"#"+code(i)+" "+player(i)).join("\n")
-show('<h2>Checklist</h2><p>Copy the visible cards for your next trade.</p><textarea aria-label="Visible checklist" style="width:100%;height:220px" readonly></textarea><button class=primary onclick="copyText(this)">Copy list</button>')
-modal.querySelector("textarea").value=text
+ const s=db.s,snapshot=JSON.stringify(current()),view=f.selectedIndex
+ const indices=Array.from(cards.children,x=>Number(x.dataset.pos))
+ const status=['Checklist','Owned','Duplicates · extra copies','Unchecked · not verified','Verified missing','Pending · unresolved'][view]
+ checklistSheet({title:status,read:async()=>{
+  if(s!==db.s||snapshot!==JSON.stringify(current())||view===4&&!current().checked)throw Error()
+  if(usable&&localStorage.fieldbook1&&snapshot!==JSON.stringify(readBinder()?.sets[s]))throw Error()
+  const lines=indices.flatMap(i=>{
+   const label='#'+code(i)+' '+player(i),row=current().rows[i]
+   if(view===2)return [0,1].flatMap(v=>{
+    const extra=row.filter(x=>x===v).length-1
+    return extra>0?[label+' · '+variants[v]+' × '+extra]:[]
+   })
+   return [label+(view===0?' · '+state(row):'')]
+  })
+  return lines.length?[years[s]+' · '+catalog[s]+' / '+groups[s],status+' · Fictional demo',...lines].join('\n'):''
+ }})
 }
-async function copyText(btn){let area=modal.querySelector("textarea");area.select();try{await navigator.clipboard.writeText(area.value);btn.textContent="Copied"}catch{btn.textContent="Selected • copy manually"}}
 function draw(){
 remember()
 const prior=document.activeElement.closest('article')
@@ -531,7 +564,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false,finder=false}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray inspection'
@@ -608,7 +641,56 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
     const candidates=await lookup(item,n,clues)
     if(token!==epoch||!d.open)return
     note.textContent=candidates.length?'':cross?t('No matches. Check the code or remove a filter.','Kein Treffer. Nummer oder Filter prüfen.'):t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
-    if(!candidates.length)return
+    if(!candidates.length){
+     if(!finder||!pending)return
+     const hand=document.createElement('button')
+     hand.type='button'
+     hand.textContent=t('Record as pending','Ungeklärt erfassen')
+     $('.details').append(hand)
+     let draft
+     hand.onclick=()=>{
+      $('.source').hidden=true
+      $('h2').textContent=t('Pending copy','Ungeklärte Karte')
+      const host=$('.details')
+      host.innerHTML='<p></p><label><span></span><textarea rows="3" maxlength="300"></textarea></label><div class="scope"></div><button type="button"></button>'
+      const area=host.querySelector('textarea'),back=host.querySelector('button')
+      host.querySelector('span').textContent=t('Known details','Bekannte Angaben')
+      area.value=draft??[input.value.trim(),clues.player,clues.team].filter(Boolean).join(' · ')
+      host.querySelector('p').textContent=t('Only save if you know the checklist and slot. The finish stays unresolved.','Ausgabe offen. Speichern setzt alle Checklisten auf ungeprüft. Keine Variante wird gewählt.')
+      back.textContent=t('Back to search','Zurück zur Suche')
+      const scope=host.querySelector('.scope')
+      const readScope=prepare?.(scope,n)
+      const previous=ok.textContent
+      ok.textContent=t('Save pending copy','Ungeklärt speichern')
+      ok.disabled=false
+      $('.clues').hidden=true
+      note.textContent=''
+      const original=form.onsubmit
+      back.onclick=()=>{
+       draft=area.value
+       $('.source').hidden=false
+       $('h2').textContent=t('Find a card','Karte finden')
+       form.onsubmit=original;ok.textContent=previous
+       $('.clues').hidden=false
+       host.replaceChildren(hand);ok.disabled=true;note.textContent='';input.focus()
+      }
+      form.onsubmit=async event=>{
+       event.preventDefault()
+       if(busy)return
+       if(!area.value.trim()){note.textContent=t('Add the clues you know.','Bitte Angaben ergänzen.');area.focus();return}
+       busy=true;form.inert=true
+       try{
+        await pending(area.value.trim(),readScope?.())
+        changed=true;d.close()
+       }catch{
+        note.textContent=t('Save not confirmed. Close and check the binder.','Speichern nicht bestätigt. Schließen und Bestand prüfen.')
+        changed=true;ok.disabled=true;back.disabled=true
+       }finally{busy=false;form.inert=false}
+      }
+      area.focus()
+     }
+     return
+    }
     if(finder)$('.source').hidden=true
     choices.hidden=false
     const legend=document.createElement('legend')
@@ -672,6 +754,59 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
  }
  d.showModal();render()
 }
+
+// Local output only. Re-read before preview and again on every action.
+function checklistSheet({title,read,german=false,refresh}){
+ const t=(en,de)=>german?de:en
+ const d=document.createElement('dialog')
+ d.className='tray sheet'
+ d.setAttribute('aria-label',t('Checklist preview','Listenvorschau'))
+ d.innerHTML='<form><small>Fieldbook / <span></span></small><h2></h2><p role="status"></p><textarea readonly hidden></textarea><footer><button type="button" class="copy"></button><button type="button" class="print"></button><button type="button" class="closeSheet"></button></footer></form>'
+ document.body.append(d)
+ const get=s=>d.querySelector(s),area=get('textarea'),status=get('p'),copy=get('.copy'),print=get('.print'),close=get('.closeSheet')
+ get('span').textContent=t('Fictional catalog','Fiktive Daten')
+ get('h2').textContent=title
+ area.setAttribute('aria-label',t('Visible checklist','Listeninhalt'))
+ close.textContent=t('Close','Schließen')
+ copy.textContent=t('Copy list','Kopieren')
+ print.textContent=t('Print','Drucken')
+ close.onclick=()=>d.close()
+ let current,stale=false
+ const paper=document.createElement('pre')
+ paper.className='fieldPrint';paper.hidden=true
+ document.body.append(paper)
+ d.onclose=()=>{paper.remove();d.remove();if(stale)refresh?.()}
+ d.showModal()
+ close.focus()
+ async function check(action){
+  copy.disabled=print.disabled=true
+  status.textContent=t('Checking…','Stand wird geprüft …')
+  try{
+   const text=await read()
+   if(!d.open)return
+   if(current!==undefined&&current!==text)throw Error()
+   current=text
+   if(!text){status.textContent=t('No cards in this view.','Keine Einträge für diese Liste.');return}
+   area.value=text;area.hidden=false
+   status.textContent=t('Only this checklist. No private notes.','Nur diese Checkliste. Keine privaten Notizen.')
+   copy.disabled=print.disabled=false
+   if(action==='copy'){
+    try{await navigator.clipboard.writeText(text);status.textContent=t('Copied','Kopiert')}
+    catch{area.focus();area.select();status.textContent=t('Selected. Copy manually.','Markiert. Bitte manuell kopieren.')}
+   }
+   if(action==='print'){
+    paper.textContent=text
+    try{window.print()}finally{paper.textContent=''}
+   }
+  }catch{
+   stale=true;area.hidden=true;area.value=''
+   status.textContent=t('List unavailable or changed. Close and check again.','Stand geändert oder nicht verfügbar. Schließen und erneut prüfen.')
+  }
+ }
+ copy.onclick=()=>check('copy')
+ print.onclick=()=>check('print')
+ check()
+}
 /* end tray js */
 function copyEdit(i,j){
  const v=current().rows[i][j]
@@ -682,7 +817,7 @@ function copyEdit(i,j){
  form.onsubmit=e=>{
   e.preventDefault()
   const data=new FormData(form)
-  change('Copy updated',()=>{meta(i)[j]={condition:data.get('condition'),serial:data.get('serial')||undefined}})
+  change('Copy updated',()=>{meta(i)[j]={...meta(i)[j],condition:data.get('condition'),serial:data.get('serial')||undefined}})
   modal.close()
  }
 }
@@ -700,7 +835,29 @@ function quick(){
 }
 function findCard(){
  const snapshot=usable?localStorage.fieldbook1:null
- inspectPending({finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
+ inspectPending({
+  prepare:(host,n)=>{
+   const select=document.createElement('select'),slot=document.createElement('select')
+   select.setAttribute('aria-label','Known checklist');slot.setAttribute('aria-label','Known position')
+   select.required=slot.required=true
+   select.add(new Option('Choose checklist',''))
+   catalog.forEach((name,s)=>select.add(new Option(name,String(s))))
+   slot.add(new Option('Choose position',''))
+   select.onchange=()=>{
+    slot.length=1
+    if(!select.value)return
+    const s=Number(select.value)
+    for(let i=0;i<sizes[s];i++)slot.add(new Option('#'+code(i,s)+' · '+sampleIdentity(i,s).player,String(i)))
+   }
+   host.append(select,slot)
+   return ()=>[Number(select.value),Number(slot.value)]
+  },
+  pending:async (description,[s,i])=>{
+   if(usable&&snapshot!==localStorage.fieldbook1)throw Error()
+   choose(s);q.value=code(i);f.selectedIndex=0
+   change('Pending #'+code(i),()=>{const set=current();meta(i)[set.rows[i].length]={description};set.rows[i].push(2);set.checked=false})
+  },
+  finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
   lookup:async (_,n,{player,team})=>{
    const results=[]
    for(let s=0;s<sizes.length;s++)for(let i=0;i<sizes[s];i++){
@@ -726,7 +883,7 @@ function findCard(){
 function reviewPending(first=-1,copy=-1){
  const s=db.s,set=current()
  const items=set.rows.flatMap((row,i)=>row.flatMap((v,j)=>v===2?[{
-   i,j,number:code(i),source:'#'+code(i)+' · '+player(i)+' · Copy '+(j+1)+' / '+row.length,
+   i,j,number:code(i),source:['#'+code(i)+' · '+player(i)+' · Copy '+(j+1)+' / '+row.length,set.notes?.[i]?.[j]?.description].filter(Boolean).join(' · '),
    ...set.notes?.[i]?.[j]
  }]:[]))
  if(!items.length)return
