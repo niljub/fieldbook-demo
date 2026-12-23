@@ -36,12 +36,102 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 #modal h3{border-top:1px solid #b5bdaf;padding-top:12px}
 :focus-visible{outline:3px solid #ac5214;outline-offset:3px}
 @media(max-width:420px){.detailArt{width:86px}#modal{padding:16px}}
+/* binder start */
+/* One mark per checklist position, ordered like the binder. */
+.track{display:grid;grid-template-columns:repeat(auto-fit,minmax(3px,1fr));gap:2px;margin:8px 0;align-items:stretch}
+.track i{height:12px;background:#c7c9be}
+.track .filled{background:#136653}
+.track .repeat{background:#136653;border-top:4px solid #ffb234}
+.track .pending{background:#a54719}
+.track .gap{background:transparent;outline:1px solid #907662;outline-offset:-1px}
+.track i:nth-child(6n){margin-right:2px}
+.track:has(i:nth-child(50)){grid-template-columns:repeat(50,1fr);gap:2px}
+.track:has(i:nth-child(50)) i{height:6px;margin:0}
+@media(max-width:420px){.track{gap:1px}.track i{height:9px}}
+/* binder end */
+nav{height:66px}
+nav strong:before{content:"";display:inline-block;width:17px;height:23px;margin-right:9px;border:2px solid #ffc15a;box-shadow:-4px 3px #ffc15a;transform:skew(-12deg)}
+nav strong{line-height:1;margin-left:9px}
+main{padding-top:22px}
+#season{color:#83502a}
+h1{margin:5px 0;font-size:clamp(34px,4vw,54px)}
+#score{width:40%;font-variant-numeric:tabular-nums}
+#score b{display:flex;align-items:baseline;justify-content:space-between;font-size:18px}
+#score b em{font:bold 26px Georgia}
+#score button{min-height:44px;text-decoration:none;border-bottom:2px solid transparent}
+#score button:hover,#score button:focus-visible{border-bottom-color:#b85a21}
+#score button:after{content:"";display:inline-block;width:6px;height:6px;transform:rotate(-45deg);border:solid #91501c;border-width:0 2px 2px 0;margin:0 4px 1px 7px}
+#score .track{margin-bottom:0}
+#score .stats{display:flex;align-items:center;justify-content:space-between}
+#tip{border:0;padding:0;margin:6px 0;color:#41564d;font-size:14px}
+.tools{margin:6px 0 10px;border-top:2px solid #143b30;border-bottom:0;padding:10px 0 0;gap:8px}
+.tools input,.tools select,.tools button{min-height:44px;border-radius:3px}
+.tools input{background:#fffefa}
+.tools select{max-width:220px}
+#view{min-width:74px}
+#view:before{content:"☷ ";font-weight:bold}
+#view[aria-pressed=true]:before{content:"▦ "}
+.grid:not(.list){grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 16px}
+.art{border-radius:1px;padding:4px}
+.info{padding-top:4px}
+.info button{min-width:44px;border-radius:3px}
+.empty svg{filter:grayscale(1);opacity:.76}
+#cards .line{padding:2px 0}
+#cards .line:nth-child(odd){background:#eeede3}
+#cards .line .art{display:grid;grid-template-columns:55px minmax(0,1fr) 32%;align-items:center;padding:4px 8px;gap:8px}
+.line .art small{font-variant-numeric:tabular-nums;font-size:14px;color:#805032}
+.line .art span{font-size:14px;color:#43594e}
+.line .info{min-width:166px;justify-content:flex-end}
+#actions{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+#actions button{min-height:44px;text-decoration:underline;border:none}
+#result{font-size:14px}
+#tip summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
+#tip p{margin:0 0 10px}
+#modal .close{min-width:44px}
+#modal h3{margin-bottom:0;border:0}
+#actions button:first-of-type{margin-left:auto;margin-right:15px}
+@media(max-width:400px){#actions button:first-of-type{margin-right:8px}}
+#modal .record{border-top:1px solid #b6bdad;padding:10px 0;clear:both}
+.record div{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.record button{font-size:14px;padding:6px 10px}
+.record .remove{margin-left:auto;color:#853825}
+.record span{display:block;font-size:14px;overflow-wrap:anywhere}
+#modal h3{clear:both}
+:focus-visible{outline-offset:2px}
+nav :focus-visible{outline-color:#ffcc61}
+@media(max-width:1060px){.grid:not(.list){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:900px){.grid:not(.list){grid-template-columns:repeat(4,minmax(0,1fr))}#score{width:45%}}
+@media(max-width:740px){
+nav{height:60px}nav strong{font-size:24px}
+nav strong:before{width:12px;height:16px;margin-right:6px}
+main{padding-top:13px}
+main>section:first-child{gap:0}
+#score{width:100%}
+#score b{font-size:16px}#score b em{font-size:20px}
+#score .stats{font-size:13px}
+#score button{font-size:13px}
+.tools{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin:0;padding-top:7px}
+.tools input{grid-column:1/-1;width:100%}
+.tools select{width:100%;max-width:none}
+#view{min-width:62px}
+#cards .line .art{grid-template-columns:38px auto;gap:3px;text-align:left;padding:3px}
+#cards .line .art span{grid-column:2;font-size:12px}
+.line .info{min-width:0;gap:5px;font-size:12px;max-width:46%}
+#actions{margin:0;font-size:13px}
+#actions button{padding:0 2px}
+#tip{margin:0;font-size:13px}
+#result{font-size:12px;margin:0}
+.grid:not(.list){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+}
+@media(max-width:520px){.grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){nav strong{font-size:21px}nav button{padding:6px}#season{font-size:11px}.info{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.art:hover{transform:none}}
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
 <main><section class=row><div><small id=season></small><h1 id=titleSet></h1></div><div id=score></div></section>
-<p id=tip>Tap + for Base, open a card to edit copies, or use Quick add for a stack. <button onclick="dismiss()">Got it</button></p>
+
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
-<div class=row style="justify-content:space-between;margin-bottom:10px"><span aria-live="polite" id=result></span><button style="border:none;text-decoration:underline;padding:4px;min-height:36px" onclick="copyList()">Copy visible list</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
+<div id=actions><span aria-live="polite" id=result></span><button onclick="copyList()">Copy visible list</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
 /* shared artwork */
@@ -57,8 +147,7 @@ let db=JSON.parse(localStorage.fieldbook1||'null')||{s:0,sets:catalog.map((_,i)=
 function current(){return db.sets[db.s]}
 function meta(i){const set=current();set.notes??={};return set.notes[i]??={}}
 function save(){try{localStorage.fieldbook1=JSON.stringify(db)}catch{alert("Storage unavailable. Changes are temporary.")}}
-function dismiss(){tip.hidden=true;localStorage.fieldtip=1}
-tip.hidden=!!localStorage.fieldtip
+function help(){show('<h2>Your binder</h2><p>Tap + for a Base copy. Open the card for foil, condition and serial details. Use Quick add for a stack.</p><p>Each mark represents a checklist number. Green means collected, gold marks extra copies and rust means pending identification. Gray slots stay unchecked until you verify the set.</p><p>Fictional cards only. Changes stay in this browser.</p>')}
 function player(i){return names[(i+db.s*7)%24].split(' ')[0]+' '+names[(i+db.s*11)%24].split(' ')[1]}
 function art(i,s=db.s){return jersey(i,s,i+1,s===db.s?player(i):catalog[s],teams[i%6])}
 function extra(a){const known=a.filter(x=>x!==2);return known.length-new Set(known).size}
@@ -79,13 +168,14 @@ let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
 season.textContent='2026 / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
 const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
-score.innerHTML=`<b>${owned} / 24 collected</b> · ${Math.round(owned/24*100)}%<progress aria-label="Set completion" max=24 value="${owned}"></progress><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button> · <button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button> · ${checked?'Verified':'Unverified'}`
+score.innerHTML=`<b>${owned} / 24 collected <em>${Math.round(owned/24*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="24">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
+view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#0*/,'')
 cards.innerHTML=rows.map((a,i)=>{
 let st=state(a),has=['Duplicates','Owned'].includes(st)
 if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?+term!==i+1:!(player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
-return `<article class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}" onclick="detail(${i})">${list?'#'+(i+1)+' · '+player(i):art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base" onclick="add(${i})">+</button></div></article>`
+return `<article class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}" onclick="detail(${i})">${list?'<small>#'+String(i+1).padStart(2,'0')+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base" onclick="add(${i})">+</button></div></article>`
 }).join('')
 result.textContent=cards.childElementCount+(cards.childElementCount===1?' card shown':' cards shown')+(!cards.childElementCount?' · Clear search or choose All cards.':'')+(f.selectedIndex===4&&!checked?' Verify your set first.':'')
 }
@@ -94,7 +184,7 @@ function sets(){show('<h2>Find a set</h2><p>Fictional 2026 editions. Start fresh
 function choose(s){db.s=s;q.value='';f.selectedIndex=0;save();modal.close();toast.innerHTML='';draw();scrollTo(0,0)}
 function change(msg,fn){let prev=structuredClone(current());fn();save();draw();clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
-function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<p class=row>${variants[v]} <button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button> ${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button onclick="edit(${i},${j},-1)">Remove</button></p>`).join('')||'None logged'))}
+function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
 function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;const notes=meta(i);delete notes[j]
 if(v<0)for(let k=j+1;k<current().rows[i].length;k++){notes[k-1]=notes[k];delete notes[k]}
 current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
