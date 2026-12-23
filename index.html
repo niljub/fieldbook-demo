@@ -102,6 +102,18 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 .inspection .pageNav button:last-child{background:none;color:#173c32;text-decoration:underline;margin-right:auto;order:-1}
 .inspection fieldset:has(+.pageNav:not(:empty)){margin-bottom:0;max-height:32dvh;overflow:auto}
 @media(max-width:380px){.inspection .pageNav button{padding:5px 7px;font-size:13px}}
+dialog.stackReview{max-height:95dvh;scroll-padding-bottom:76px}
+.stackReview.reviewing form>p{display:none}
+.stackReview.reviewing form{padding:12px}
+.stackReview.reviewing h2{margin:4px 0 10px;font-size:26px}
+.stackReview .lines>label{display:grid;grid-template-columns:26% minmax(0,1fr);align-items:center;padding:5px 0;font-size:14px;overflow-wrap:anywhere}
+.stackReview .lines>label small{display:block;font-size:10px;text-transform:none;color:#865118;letter-spacing:0}
+.stackReview .lines select{min-width:0;margin:0;min-height:44px;padding:4px}
+.stackReview .copyFields label:not([hidden]){display:flex;align-items:center;gap:8px;margin:2px 0}
+.stackReview .copyFields input{min-width:0;flex:1;min-height:44px;margin:0}
+.stackReview.reviewing .discard{float:right;font-size:12px;padding:4px;margin:0}
+.stackReview .lines>button{font-size:13px;padding:6px 2px;max-width:58%;min-height:44px}
+.stackReview .lines>label{clear:both}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -635,6 +647,12 @@ main{padding-bottom:44px}
 }
 @media(max-width:740px){.facets select{padding-inline:6px}#yearPick{font-size:16px}}
 @media(max-width:460px){#sportChips{display:grid;grid-template-columns:repeat(3,1fr);justify-items:stretch}#sportChips button{font-size:14px}}
+#releaseFilter{width:100%;font-size:16px;margin:0 0 16px;min-height:46px}
+#noRelease{padding:12px 0}
+#editions .bookRow{position:relative}
+#editions .bookRow>a:first-child{padding-bottom:4px}
+#editions .bookRow a.stackLink{display:inline-flex;min-height:44px;padding:0 12px;margin:0 0 10px calc(22% + 4px);font-weight:700;border:0;color:#104638;text-decoration:underline;text-decoration-color:#ad671e;text-underline-offset:4px}
+@media(max-width:740px){#editions .bookRow a.stackLink{margin-left:calc(25% + 4px)}}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -660,7 +678,7 @@ main{padding-bottom:44px}
 <main hidden id="book"><small>Local collection / Fictional releases</small><h1>My collection</h1>
 <div id="resumeSet"></div>
 <div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
-<div id="editions"></div></main>
+<input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden>No matching releases. <button>Clear search</button></div><div id="editions"></div></main>
 <main hidden id="directory"><small>Fictional releases / Football (soccer) &amp; more</small><h1>Catalog</h1>
 <div class="switcher"><button id="byCard">Find cards</button><button id="bySet">Browse releases</button></div>
 <div class="chips" id="sportChips"></div><div class="facets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
@@ -894,7 +912,7 @@ function copyFields(host,{german=false,condition='',serial,limit,compact=false}=
 function reviewTray({title, lookup, commit, german=false, scope=title}) {
  const t=(a,b)=>german?b:a
  const dialog=document.createElement('dialog')
- dialog.className='tray'
+ dialog.className='tray stackReview'
  dialog.setAttribute('aria-labelledby','tray-title')
  dialog.innerHTML=`<form><button type="button" class="cancel" aria-label="${t('Close','Schließen')}">×</button>
  <small></small><h2 id="tray-title">${t('Quick add','Stapel erfassen')}</h2>
@@ -905,7 +923,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
  get('small').textContent=title
  const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]')
  let entries=[],waiting=false
- function reset(){entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
+ function reset(){dialog.classList.remove('reviewing');entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
  reset()
  const key='fieldbook:batch:'+scope,discard=get('.discard')
  let draft={}
@@ -955,9 +973,21 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
     note.textContent=t('No exact match. Correct or log separately as pending','Kein Treffer. Korrigieren oder einzeln als ungeklärt erfassen')+' · '+missing.join(', ')
     return
    }
+   dialog.classList.add('reviewing')
+   const seen=new Map()
    entries=numbers.map((n,i)=>{
     const options=found.get(n),label=document.createElement('label'),select=document.createElement('select')
-    label.textContent=(i+1)+' / #'+n
+    const code=n.toUpperCase(),total=numbers.filter(x=>x.toUpperCase()===code).length
+    const copy=(seen.get(code)||0)+1
+    seen.set(code,copy)
+    const badge=document.createElement('span')
+    badge.textContent='#'+code
+    if(total>1){
+     const hint=document.createElement('small')
+     hint.textContent=t('Copy ','Kopie ')+copy+'/'+total
+     badge.append(hint)
+    }
+    label.append(badge)
     select.required=true
     if(options.length>1)select.add(new Option(t('Choose variant','Variante wählen'),''))
     options.forEach((v,j)=>select.add(new Option(v.label,String(j))))
@@ -973,7 +1003,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
      row.serial.oninput=persist
     }
     display(index>=0?restore.serial:undefined)
-    select.onchange=()=>{display();persist()}
+    select.onchange=()=>{display();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
     return row
    })
    note.textContent=t('Check each finish before saving.','Vor dem Speichern jede Variante prüfen.')
@@ -1528,8 +1558,13 @@ function libraryPage(){
  else resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
  if(sortBook.selectedIndex===1)ids.sort((a,b)=>summary(b).percent-summary(a).percent)
  if(sortBook.selectedIndex===2)ids.sort((a,b)=>years[b]-years[a])
- editions.innerHTML=ids.map(i=>edition(i,false,empty)).join('')
+ const words=releaseFilter.value.trim().toLowerCase().split(/\s+/)
+ const matches=ids.filter(i=>words.every(w=>[catalog[i],years[i],groups[i],sports[i],sports[i]==='Football'?'soccer':''].join(' ').toLowerCase().includes(w)))
+ noRelease.hidden=matches.length>0
+ editions.innerHTML=matches.map(i=>`<div class="bookRow">${edition(i,false,empty)}<a class="stackLink" aria-label="Quick add · ${catalog[i]} · ${groups[i]}" href="${fragments[i]}/quick">+ Quick add</a></div>`).join('')
 }
+releaseFilter.oninput=libraryPage
+noRelease.querySelector('button').onclick=()=>{releaseFilter.value='';libraryPage();releaseFilter.focus()}
 sortBook.onchange=libraryPage
 archive.onclick=()=>{
  const link=document.createElement('a')
