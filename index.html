@@ -114,6 +114,32 @@ dialog.stackReview{max-height:95dvh;scroll-padding-bottom:76px}
 .stackReview.reviewing .discard{float:right;font-size:12px;padding:4px;margin:0}
 .stackReview .lines>button{font-size:13px;padding:6px 2px;max-width:58%;min-height:44px}
 .stackReview .lines>label{clear:both}
+.tradeHead{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:18px}
+.tradeHead h1{margin-bottom:0!important}
+#book .tradeHead button{min-height:44px;padding:8px 14px;background:transparent;color:#104638;border:1px solid currentColor;font-weight:bold}
+dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:border-box;overflow-wrap:anywhere}
+.trade .tradeFilters,.tradeModes,.tradeTools{display:flex;align-items:end;gap:6px}
+.trade .tradeFilters label,.tradeModes button,.tradeTools button{flex:1;min-width:0}
+.trade select{min-height:44px;padding:6px}
+.trade button{min-height:44px;padding:6px 4px;font-size:14px;font-weight:bold;border:1px solid #104638;background:transparent;color:#104638}
+.trade button[aria-pressed=true],.tradeTools button:first-child{background:#104638;color:#fffdf5}
+.trade button:disabled{opacity:.6}
+.trade strong{display:block;border-top:2px solid #104638;padding-top:10px}
+.trade summary{cursor:pointer;padding:13px 0;color:#884217}
+.trade ul{padding-left:18px;margin-top:0}
+.tradeRows{max-height:32dvh;overflow:auto;margin:10px 0 14px;line-height:1.65;white-space:pre-line;font-variant-numeric:tabular-nums}
+.tradeRows h3{font:700 21px/1.15 Barlow,sans-serif;text-transform:uppercase;margin:0 0 5px;padding-top:8px;border-top:1px solid #adbdb1}
+.tradeRows div{margin-bottom:12px}
+.trade [role=status]:not(:empty){padding-top:10px}
+@media(max-width:400px){dialog.trade{padding:12px}.trade button{font-size:13px}.trade .tradeFilters{display:block}.trade select{margin:2px 0 8px}}
+.trade strong{font:700 25px/1.1 Barlow,sans-serif;letter-spacing:0;text-transform:uppercase}
+.trade strong::before{content:none}
+.tradeRows div{word-break:keep-all}
+.tradeRows span{white-space:nowrap}
+.trade .tradeTools{position:sticky;bottom:0;background:#fffdf5;padding:6px 0}
+.trade .tradeFilters select{font-family:inherit}
+.trade .rule{font-family:inherit}
+@media(max-width:360px){.trade strong{font-size:21px}.tradeTools button:last-child{flex:1.5}}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -675,7 +701,7 @@ main{padding-bottom:44px}
 <div class="strip"><h2>On the checklist</h2><a href="#catalog">Browse all →</a></div>
 <div id="shelf"></div>
 </main>
-<main hidden id="book"><small>Local collection / Fictional releases</small><h1>My collection</h1>
+<main hidden id="book"><small>Local collection / Fictional releases</small><div class="tradeHead"><h1>My collection</h1><button id="tradeOpen">Trade lists</button></div>
 <div id="resumeSet"></div>
 <div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
 <input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden>No matching releases. <button>Clear search</button></div><div id="editions"></div></main>
@@ -1297,6 +1323,113 @@ function checklistSheet({title,read,german=false,refresh}){
  print.onclick=()=>check('print')
  check()
 }
+
+// Both adapters return only public catalog labels and counts. Never serialize the snapshot.
+function tradeSheet({read,german=false}){
+ const t=(a,b)=>german?b:a
+ const d=document.createElement('dialog')
+ d.className='tray trade'
+ d.setAttribute('aria-labelledby','tradeTitle')
+ d.innerHTML=`<button class="cancel" aria-label="${t('Close','Schließen')}">×</button>
+ <small>${t('Collection / Fictional data','Sammlung / Fiktive Daten')}</small>
+ <h2 id="tradeTitle">${t('Trade lists','Tauschlisten')}</h2>
+ <div class="tradeFilters"><label>Sport<select></select></label><label>${t('Checklist','Checkliste')}<select></select></label></div>
+ <div class="tradeModes"><button>${t('Extra copies','Doppelte')}</button><button>${t('Verified missing','Fehlkarten')}</button></div>
+ <p class="rule"></p><strong></strong><details><summary></summary><ul></ul></details>
+ <div class="tradeRows" tabindex="0" role="region" aria-label="${t('List preview','Vorschau')}"></div>
+ <div class="tradeTools"><button>${t('Copy list','Kopieren')}</button><button>${t('Save .txt','Als .txt')}</button><button>${t('Refresh','Aktualisieren')}</button></div>
+ <div role="status"></div>`
+ const get=s=>d.querySelector(s)
+ const [sport,set]=d.querySelectorAll('select'),[extra,missing]=d.querySelectorAll('.tradeModes button')
+ const [copy,file,retry]=d.querySelectorAll('.tradeTools button'),status=get('[role=status]'),rows=get('.tradeRows')
+ let snapshot,gaps=false,body='',busy=false
+ const append=(el,tag,text)=>{const node=document.createElement(tag);node.textContent=text;el.append(node)}
+ function lock(value){
+  busy=value
+  for(const el of [sport,set,extra,missing,copy,file,retry])el.disabled=value||(!snapshot&&el!==retry)
+  if(!body)copy.disabled=file.disabled=true
+ }
+ function reset(){
+  body='';rows.replaceChildren();get('strong').textContent='';get('.rule').textContent='';get('details').hidden=true;get('details').open=false;get('ul').replaceChildren()
+ }
+ function draw(){
+  reset();status.textContent=''
+  extra.setAttribute('aria-pressed',String(!gaps));missing.setAttribute('aria-pressed',String(gaps))
+  get('.rule').textContent=gaps?t('Only complete, verified checklists without pending cards.','Nur vollständig erfasste, bestätigte Checklisten ohne offene Karten.'):t('One kept per exact variant. Only additional identified copies appear.','Ein Exemplar je Variante bleibt. Nur weitere eindeutig bestimmte Exemplare zählen.')
+  const chosen=snapshot.sets.filter(x=>(!sport.value||x.sport===sport.value)&&(!set.value||x.id===set.value))
+  const excluded=chosen.filter(x=>x.excluded)
+  if(gaps&&excluded.length){
+   get('details').hidden=false;get('summary').textContent=excluded.length+t(' excluded · see why',' ausgeschlossen · Gründe')
+   for(const x of excluded)append(get('ul'),'li',x.title+' — '+x.excluded)
+  }
+  let count=0
+  const blocks=[]
+  for(const x of chosen){
+   if(gaps&&x.excluded)continue
+   const lines=gaps?x.gaps.map(code=>'#'+code):x.extras.map(e=>e.label+' × '+e.count)
+   if(!lines.length)continue
+   count+=gaps?lines.length:x.extras.reduce((a,e)=>a+e.count,0)
+   const title=x.sport+' · '+x.title
+   append(rows,'h3',title)
+   const text=lines.join(gaps?'  ·  ':'\n')
+   if(gaps){
+    const codes=document.createElement('div')
+    lines.forEach((line,i)=>{if(i)codes.append(' · ');append(codes,'span',line)})
+    rows.append(codes)
+   }else append(rows,'div',text)
+   blocks.push(title+'\n'+text)
+  }
+  const heading=gaps?t('Verified missing','Bestätigte Fehlkarten'):extra.textContent
+  get('strong').setAttribute('aria-live','polite');get('strong').textContent=gaps&&excluded.length===chosen.length?t('No eligible checklists','Keine geeignete Checkliste'):heading+' · '+count
+  if(count)body=[heading+' · '+count+t(' · Fictional data',' · Fiktive Daten'),...blocks].join('\n\n')
+  else append(rows,'p',gaps?(excluded.length===chosen.length?t('Verify a checklist in its binder.','Checkliste im Album bestätigen.'):t('All slots filled on eligible checklists.','Alle Positionen der bestätigten Checklisten sind belegt.')):t('No spare copies in this selection.','Keine doppelten Exemplare in dieser Auswahl.'))
+  rows.scrollTop=0;lock(false)
+ }
+ function options(){
+  const old=set.value
+  set.replaceChildren(new Option(t('All checklists','Alle Checklisten'),''))
+  for(const x of snapshot.sets)if(!sport.value||sport.value===x.sport)set.add(new Option(x.title,x.id))
+  set.value=old;if(set.selectedIndex<0)set.selectedIndex=0
+  draw()
+ }
+ async function run(action){
+  if(busy)return
+  lock(true);status.textContent=t('Checking…','Prüfe …')
+  try{
+   const fresh=await read()
+   if(!d.open)return
+   if(!action){
+    snapshot=fresh
+    const old=sport.value
+    sport.replaceChildren(new Option(t('All sports','Alle Sportarten'),''))
+    for(const name of new Set(snapshot.sets.map(x=>x.sport)))sport.add(new Option(name,name))
+    sport.value=old;if(sport.selectedIndex<0)sport.selectedIndex=0
+    options();return
+   }
+   if(JSON.stringify(snapshot)!==JSON.stringify(fresh))throw Error()
+   if(action==='copy'){
+    try{await navigator.clipboard.writeText(body);status.textContent=t('Copied.','Kopiert.')}
+    catch{status.textContent=t('Clipboard unavailable. Save .txt instead.','Zwischenablage nicht verfügbar. Als .txt speichern.')}
+   }else{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}))
+    a.download=gaps?'fieldbook-missing.txt':'fieldbook-extras.txt';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);status.textContent=t('Download requested.','Download angefordert.')
+   }
+  }catch{
+   snapshot=null;reset()
+   status.textContent=t('Collection changed or unavailable. Refresh before exporting.','Stand geändert oder nicht verfügbar. Vor dem Export aktualisieren.')
+  }finally{lock(false)}
+ }
+ sport.onchange=options;set.onchange=draw
+ extra.onclick=()=>{gaps=false;draw()};missing.onclick=()=>{gaps=true;draw()}
+ copy.onclick=()=>run('copy');file.onclick=()=>run('file');retry.onclick=()=>run()
+ get('.cancel').onclick=()=>d.close()
+ const close=()=>d.close()
+ window.addEventListener('hashchange',close)
+ d.onclose=()=>{window.removeEventListener('hashchange',close);d.remove()}
+ document.body.append(d);d.showModal();reset();run()
+}
 /* end tray js */
 function copyEdit(i,j){
  const v=current().rows[i][j]
@@ -1711,6 +1844,33 @@ replaceArchive.onclick=()=>{
 
 window.addEventListener('hashchange',route)
 route()
+
+let tradeStorageExpected=!!existingBook
+window.addEventListener('storage',event=>{
+ if(event.key===null||event.key==='fieldbook1')tradeStorageExpected=true
+})
+el('tradeOpen').onclick=()=>tradeSheet({read:async()=>{
+ const raw=usable?localStorage.getItem('fieldbook1'):null
+ if(raw)tradeStorageExpected=true
+ if(!raw&&tradeStorageExpected)throw Error()
+ const source=raw?JSON.parse(raw):db
+ if(![3,5,6].includes(source.sets.length))throw Error()
+ const sets=catalog.map((name,s)=>{
+  const set=source.sets[s]??{checked:false,rows:Array.from({length:sizes[s]},()=>[])}
+  if(set.rows.length!==sizes[s]||!set.rows.every(r=>Array.isArray(r)&&r.every(v=>[0,1,2].includes(v))))throw Error()
+  const extras=[],gaps=[]
+  const excluded=set.rows.some(row=>row.includes(2))?'Pending cards':set.checked===true?'':'Unchecked'
+  set.rows.forEach((row,i)=>{
+   if(!excluded&&!row.length)gaps.push(code(i,s))
+   for(const v of [0,1]){
+    const count=row.filter(x=>x===v).length-1
+    if(count>0)extras.push({label:'#'+code(i,s)+' · '+sampleIdentity(i,s).player+' · '+variants[v],count})
+   }
+  })
+  return {id:fragments[s],title:years[s]+' · '+name+' · '+groups[s],sport:sports[s],excluded,gaps,extras}
+ })
+ return {revision:JSON.stringify(source.sets.map(x=>[x.checked,x.rows])),sets}
+}})
 /* end shell js */
 // Native pixel restoration drifts on long checklists as deferred cards acquire their actual height.
 const bookmarkKey=()=>viewKey()+':bookmark'
