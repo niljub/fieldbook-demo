@@ -519,8 +519,9 @@ main{padding-bottom:44px}
 .facets label,.profileGrid label{display:block;min-width:0}
 .facets select,.facets input,#aliasInput{width:100%;min-width:0;display:block;background:#fffdf6;margin-top:7px;font-size:16px;font-weight:400;letter-spacing:0;min-height:46px}
 #moreCards{margin:24px auto;display:block}
-.profileGrid{grid-template-columns:1fr 1.2fr;gap:8%}
-.profileGrid>div{border-top:2px solid;padding:22px 0;overflow-wrap:anywhere}
+.profileGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8%}
+.profileGrid>div{border-top:2px solid;padding:22px 0;overflow-wrap:anywhere;min-width:0}
+.profileGrid code{overflow-wrap:anywhere;word-break:break-word}
 #aliasInput{margin-bottom:12px}
 #downloads div{border-top:1px solid #acbaae;padding:8px 0}
 @media(max-width:960px){
@@ -580,6 +581,11 @@ main{padding-bottom:44px}
 #overview{font-size:14px;gap:24px}
 #overview b{display:block;font:700 44px Barlow}
 #viewPref{display:block;width:100%;background:#fffdf7;font:400 16px Archivo;margin:8px 0 18px}
+#archiveFile{display:block;max-width:100%;margin-top:8px}
+#archivePreview{width:min(92vw,640px);max-height:90dvh;overflow:auto;color:var(--fb-ink)}
+#archivePreviewStatus:empty{display:none}
+.archiveCount{border-top:1px solid #acbaae;padding:8px 0;overflow-wrap:anywhere}
+.archiveCount h3,.archiveCount p{margin:4px 0}
 #editions{gap:0 36px}
 #editions a{display:flex;align-items:center;gap:16px;border-top:1px solid #a1aca1;padding:18px 0;text-decoration:none;font-weight:400;line-height:1.5;font-size:14px}
 #editions svg{width:22%;flex:none}
@@ -640,7 +646,7 @@ main{padding-bottom:44px}
 <section class="lead"><div><small>Sports card collection book</small>
 <h1>Know your stack.<br><i>Finish the set.</i></h1>
 <p>Log cards by number, spot extra copies and take a verified missing list to your next card show.</p>
-<div class="buttons"><a class="cta" id="startDemo" href="#sample-coastal/Base">Try the demo →</a><button id="startEmpty">Start empty</button></div>
+<div class="buttons"><a class="cta" id="startDemo" href="#sample-coastal/Base">Explore the sample collection →</a><button id="startEmpty">Start with an empty collection</button></div>
 <div class="caption">Fictional cards · Saved on this device · No sign-up</div></div>
 <div class="cover" aria-hidden="true"><div id="fan"></div><small>Fieldbook &nbsp; / &nbsp; Sample series &nbsp; 01—03</small></div></section>
 <section class="story">
@@ -665,9 +671,11 @@ main{padding-bottom:44px}
 <div id="record"></div><section class="profileGrid"><div><h2>Profile &amp; preferences</h2><p>Demo only. This browser holds your collection. Clearing site data removes it. No login or cloud sync.</p>
 <label>Display name<input id="aliasInput" maxlength="32" autocomplete="off"></label>
 <label>Default checklist view<select id="viewPref"><option value="grid">Card grid</option><option value="list">Compact list</option></select></label><button class="cta" id="saveAlias">Save preferences</button><p role="status" id="savedName"></p></div>
-<div><h2>Manage checklists</h2><p>Open a set to review it or download a CSV of counts by card number. Copy notes and serials stay in this browser.</p><div id="downloads"></div><button id="archive">Download full collection · JSON</button><p class="caption">Includes copy details and notes. Keep this file private. Import is not available yet.</p></div></section></main>
+<div><h2>Manage checklists</h2><p>Per-checklist CSV is a position summary (<code>Number,Player,Status,Base,Gold,Pending</code>), not a copy-metadata backup.</p><div id="downloads"></div><button id="archive">Download full collection · JSON</button><p class="caption"><code>fieldbook-local.json</code> is this sampler’s v1 collection archive, including positional copies and note metadata. It is private browser data, not an account backup for the German app. Keep it private.</p>
+<label for="archiveFile">Choose a Fieldbook v1 JSON archive to review</label><input id="archiveFile" type="file" accept="application/json,.json"><p class="caption">Files over 1 MiB are rejected. Choosing a file only opens a preview; nothing changes until you confirm replacement.</p><p id="archiveFileName"></p><p id="archiveStatus" role="status"></p></div></section>
+<dialog id="archivePreview" aria-labelledby="archivePreviewTitle"><h2 id="archivePreviewTitle">Review collection replacement</h2><p id="archivePreviewFile"></p><p>Confirmation will replace the sampler’s entire current browser collection in <code>fieldbook1</code>. It will not merge the collections.</p><p>Only restore a trusted backup. Verification flags come from the file. Recheck any sets that have changed.</p><button onclick="archive.click()">Download current collection first</button><p id="archiveCurrent"></p><div id="archiveCounts"></div><p>Display name, default checklist view, checklist view state, bookmarks, and batch drafts are not in the archive and are preserved.</p><p id="archivePreviewStatus" role="alert"></p><div class="buttons"><button id="cancelArchive">Cancel</button><button class="cta" id="replaceArchive" disabled>Replace browser collection</button></div></dialog></main>
 
-<main id="binder" hidden><section class="strip"><a href="#collection">← Library</a><button onclick="sets()">All sets</button><button class="cta" onclick="quick()">+ Quick add</button></section>
+<main id="binder" hidden><section class="strip"><a href="#collection">← Collection</a><button onclick="sets()">All checklists</button><button class="cta" onclick="quick()">+ Quick add</button></section>
 <!-- end shell html --><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
 
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
@@ -818,13 +826,13 @@ window.addEventListener('storage',e=>{
 })
 function sets(){
  modal.classList.add('library')
- show(`<small>Fieldbook / Fictional catalog</small><h2>Collection library</h2>
+ show(`<small>Fieldbook / Fictional catalog</small><h2>All checklists</h2>
  <button class="back" onclick="modal.close()">← Continue ${catalog[db.s]}</button> <button onclick="modal.close();findCard()">Find a card</button>
 
  <section class="query"><input type="search" placeholder="Search releases or sports" aria-label="Search releases">
  ${[sports,years,groups].map((items,i)=>`<select aria-label="${['Sport','Year','Group'][i]}"><option value="">All ${['sports','years','groups'][i]}</option>${[...new Set(items)].map(item=>'<option>'+item+'</option>').join('')}</select>`).join('')}</section>
  <div class=sortRow><small>Order by</small><select aria-label="Sort checklists" id="orderBy"><option value="recent">Recent</option><option value="completion">Completion</option></select></div>
- <div id="shelf"></div>`)
+ <div id="libraryShelf"></div>`)
  const controls=[...modal.querySelectorAll('.query input,.query select')]
  function render(){
   const [q,sport,year,group]=controls.map(x=>x.value.trim())
@@ -840,7 +848,7 @@ function sets(){
     ${left?`<button class=gapLink onclick="choose(${i});byStatus(current().checked?4:3)">${left} ${set.checked?'missing':'unchecked'} →</button>`:''}
     ${pending?`<button class=gapLink onclick="choose(${i});reviewPending()">${pending} pending →</button>`:''}</div>`
   }
-  const shelf=modal.querySelector('#shelf')
+  const shelf=modal.querySelector('#libraryShelf')
   shelf.innerHTML=`<h3 aria-live="polite">${matches.length} checklists</h3><div class="shelf">${matches.map(line).join('')}</div>`+
     (matches.length?'':'<p>No releases match these filters.</p><button id="clearLibrary">Clear filters</button>')
   if(!matches.length)shelf.querySelector('button').onclick=()=>{controls.forEach(el=>el.value='');render();controls[0].focus()}
@@ -1507,24 +1515,163 @@ function summary(s){
  const percent=Math.round(count/rows.length*100)
  return {count,pending,percent,extras,gaps:rows.filter(a=>!a.length).length,checked}
 }
-function edition(s,browsing=false){
+function edition(s,browsing=false,starting=false){
  const {count,pending,percent,extras,gaps,checked}=summary(s)
- return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${gaps?gaps+(checked?' missing':' unchecked'):'All slots filled'}${pending?' · '+pending+' pending':''}${extras?' · '+extras+' extra':''} →`}</span></a>`
+ return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${starting?sizes[s]+' cards · Choose set →':browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${gaps?gaps+(checked?' missing':' unchecked'):'All slots filled'}${pending?' · '+pending+' pending':''}${extras?' · '+extras+' extra':''} →`}</span></a>`
 }
 function libraryPage(){
  const ids=[...new Set([db.s,...(db.recent||[]),...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
  const empty=!db.sets.some(set=>set.rows.some(a=>a.length))
- resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
+ sortBook.hidden=empty
+ el('book').querySelector('.strip h2').textContent=empty?'Choose a release':'All checklists'
+ if(empty)resumeSet.innerHTML='<div><small>Your first card</small><h2>Which set is it from?</h2>Choose a release below, then tap + on a card or use Quick add for a stack.</div><a class="cta" href="#catalog">Find by number →</a>'
+ else resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
  if(sortBook.selectedIndex===1)ids.sort((a,b)=>summary(b).percent-summary(a).percent)
  if(sortBook.selectedIndex===2)ids.sort((a,b)=>years[b]-years[a])
- editions.innerHTML=ids.map(i=>edition(i)).join('')
+ editions.innerHTML=ids.map(i=>edition(i,false,empty)).join('')
 }
 sortBook.onchange=libraryPage
 archive.onclick=()=>{
  const link=document.createElement('a')
  link.download='fieldbook-local.json'
- link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,catalog,variants,collection:db},null,2)],{type:'application/json'}))
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,catalog,variants,collection:db},(key,value)=>key==='serial'&&typeof value==='number'?String(value):value,2)],{type:'application/json'}))
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+
+const archiveByteLimit=1024*1024
+function plainArchiveObject(value,label){
+ if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw Error(label+' must be a plain object.')
+ return value
+}
+function archiveShape(value,required,optional,label){
+ plainArchiveObject(value,label)
+ const allowed=new Set([...required,...optional])
+ if(Object.keys(value).some(key=>!allowed.has(key))||required.some(key=>!Object.hasOwn(value,key)))throw Error(label+' has missing or unknown fields.')
+ return value
+}
+function archiveNoteIndex(key,limit,label){
+ if(!/^(0|[1-9]\d*)$/.test(key))throw Error(label+' must be a canonical nonnegative integer.')
+ const index=Number(key)
+ if(!Number.isSafeInteger(index)||index>=limit)throw Error(label+' is out of range.')
+ return index
+}
+function validateArchive(value){
+ archiveShape(value,['version','catalog','variants','collection'],[],'Archive')
+ if(value.version!==1)throw Error('Archive version must be numeric 1.')
+ if(!Array.isArray(value.catalog)||value.catalog.length!==catalog.length||!value.catalog.every((item,i)=>item===catalog[i]))throw Error('Archive catalog is incompatible with this sampler.')
+ if(!Array.isArray(value.variants)||value.variants.length!==variants.length||!value.variants.every((item,i)=>item===variants[i]))throw Error('Archive variants are incompatible with this sampler.')
+ const source=archiveShape(value.collection,['s','sets'],['recent'],'Collection')
+ if(!Number.isInteger(source.s)||source.s<0||source.s>=sizes.length)throw Error('Collection selected set is out of range.')
+ if(!Array.isArray(source.sets)||source.sets.length!==sizes.length)throw Error('Collection must contain exactly the current six sets in order.')
+ let recent
+ if(Object.hasOwn(source,'recent')){
+  if(!Array.isArray(source.recent)||source.recent.some(s=>!Number.isInteger(s)||s<0||s>=sizes.length)||new Set(source.recent).size!==source.recent.length)throw Error('Collection recents must be unique in-range set indices.')
+  recent=source.recent.slice()
+ }
+ const sets=source.sets.map((set,s)=>{
+  archiveShape(set,['checked','rows'],['notes'],'Set '+(s+1))
+  if(typeof set.checked!=='boolean')throw Error('Set '+(s+1)+' checked must be boolean.')
+  if(!Array.isArray(set.rows)||set.rows.length!==sizes[s])throw Error('Set '+(s+1)+' has the wrong row count.')
+  const rows=set.rows.map((row,i)=>{
+   if(!Array.isArray(row)||row.some(copy=>!Number.isInteger(copy)||copy<0||copy>2))throw Error('Set '+(s+1)+' position '+(i+1)+' has invalid copies.')
+   return row.slice()
+  })
+  if(set.checked&&rows.some(row=>row.includes(2)))throw Error('A set with pending copies cannot be checked.')
+  const candidate={checked:set.checked,rows}
+  if(Object.hasOwn(set,'notes')){
+   plainArchiveObject(set.notes,'Set '+(s+1)+' notes')
+   const notes={}
+   for(const position of Object.keys(set.notes)){
+    const i=archiveNoteIndex(position,rows.length,'Note position')
+    const copies=plainArchiveObject(set.notes[position],'Note position '+position)
+    const copyNotes={}
+    for(const copyKey of Object.keys(copies)){
+     const j=archiveNoteIndex(copyKey,rows[i].length,'Note copy index')
+     const note=archiveShape(copies[copyKey],[],['condition','serial','description'],'Note metadata')
+     if(Object.hasOwn(note,'condition')&&(typeof note.condition!=='string'||note.condition.length>64||/[\r\n\0]/.test(note.condition)))throw Error('Note condition must be at most 64 characters without CR, LF or NUL.')
+     if(Object.hasOwn(note,'description')&&(typeof note.description!=='string'||note.description.length>300||rows[i][j]!==2))throw Error('Note description must be at most 300 characters on a pending copy.')
+     if(Object.hasOwn(note,'serial')&&(typeof note.serial!=='string'||!/^[1-9]\d*$/.test(note.serial)||Number(note.serial)>75||rows[i][j]!==1))throw Error('Note serial must be a positive integral string from 1 to 75 on a Gold copy.')
+     copyNotes[copyKey]={...note}
+    }
+    notes[position]=copyNotes
+   }
+   candidate.notes=notes
+  }
+  return candidate
+ })
+ const collection={s:source.s,sets}
+ if(recent)collection.recent=recent
+ return {version:1,catalog:catalog.slice(),variants:variants.slice(),collection}
+}
+function countArchive(collection){
+ const perSet=collection.sets.map(set=>({
+  copies:set.rows.reduce((n,row)=>n+row.length,0),
+  pending:set.rows.flat().filter(copy=>copy===2).length,
+  notes:Object.values(set.notes||{}).reduce((n,copies)=>n+Object.keys(copies).length,0)
+ }))
+ const total=key=>perSet.reduce((n,set)=>n+set[key],0)
+ return {sets:perSet.length,copies:total('copies'),pending:total('pending'),notes:total('notes'),perSet}
+}
+let pendingArchive,archiveRead=0
+function archiveText(node,text){node.textContent=text}
+function showArchive(file,candidate,snapshot){
+ const imported=countArchive(candidate.collection),current=countArchive(JSON.parse(snapshot.live))
+ archiveText(archivePreviewFile,'File: '+file.name)
+ const kind=snapshot.raw===null?(current.copies?'unsaved sample collection':'unsaved empty collection'):(current.copies?'saved collection':'saved empty collection')+(snapshot.raw===snapshot.live?'':' with unsaved changes')
+ archiveText(archiveCurrent,'Current collection being replaced: '+kind+'.')
+ const totals=(label,count)=>label+': '+count.sets+' sets, '+count.copies+' physical copies, '+count.pending+' pending copies, '+count.notes+' note-metadata records.'
+ const nodes=[document.createElement('p'),document.createElement('p')]
+ archiveText(nodes[0],totals('Current',current));archiveText(nodes[1],totals('Imported',imported))
+ catalog.forEach((name,s)=>{
+  const row=document.createElement('div'),title=document.createElement('h3'),before=document.createElement('p'),after=document.createElement('p')
+  row.className='archiveCount';archiveText(title,name)
+  archiveText(before,'Current: '+current.perSet[s].copies+' physical copies · '+current.perSet[s].pending+' pending · '+current.perSet[s].notes+' note records')
+  archiveText(after,'Imported: '+imported.perSet[s].copies+' physical copies · '+imported.perSet[s].pending+' pending · '+imported.perSet[s].notes+' note records')
+  row.append(title,before,after);nodes.push(row)
+ })
+ archiveCounts.replaceChildren(...nodes)
+ archivePreviewStatus.textContent=''
+ pendingArchive={candidate,snapshot}
+ replaceArchive.disabled=false
+ archivePreview.showModal()
+}
+archiveFile.onchange=async()=>{
+ const token=++archiveRead
+ pendingArchive=undefined;replaceArchive.disabled=true
+ archiveStatus.textContent='';archivePreviewStatus.textContent=''
+ const file=archiveFile.files?.[0]
+ archiveFileName.textContent=file?file.name:''
+ if(!file)return
+ let snapshot
+ try{snapshot={raw:localStorage.getItem('fieldbook1'),live:JSON.stringify(db)}}catch{archiveStatus.textContent='Cannot review an archive because browser storage is unavailable.';return}
+ try{
+  if(file.size>archiveByteLimit)throw Error('Choose a JSON file no larger than 1 MiB.')
+  const text=await file.text()
+  if(token!==archiveRead)return
+  let parsed
+  try{parsed=JSON.parse(text)}catch{throw Error('The selected file is not valid JSON.')}
+  const candidate=validateArchive(parsed)
+  if(token!==archiveRead)return
+  showArchive(file,candidate,snapshot)
+ }catch(error){if(token===archiveRead)archiveStatus.textContent='Import unavailable: '+(error instanceof Error?error.message:'Invalid archive.')}
+}
+cancelArchive.onclick=()=>{archiveRead++;archivePreview.close();archiveFile.value='';archiveStatus.textContent='Import cancelled. No changes made.'}
+archivePreview.onclose=()=>{archiveRead++;pendingArchive=undefined;replaceArchive.disabled=true}
+replaceArchive.onclick=()=>{
+ const pending=pendingArchive
+ if(!pending)return
+ let raw,live
+ try{raw=localStorage.getItem('fieldbook1');live=JSON.stringify(db)}catch{archivePreviewStatus.textContent='Collection was not replaced because browser storage is unavailable.';return}
+ if(raw!==pending.snapshot.raw||live!==pending.snapshot.live){
+  pendingArchive=undefined;archivePreview.close();archiveFile.value=''
+  archiveStatus.textContent='Preview is stale; choose the file and review it again'
+  return
+ }
+ try{localStorage.setItem('fieldbook1',JSON.stringify(pending.candidate.collection))}catch{archivePreviewStatus.textContent='Collection was not replaced because the browser storage write failed. Live collection data is unchanged.';return}
+ db=pending.candidate.collection
+ pendingArchive=undefined;replaceArchive.disabled=true;archivePreview.close();archiveFile.value=''
+ accountPage()
+ archiveStatus.textContent='Collection replaced in fieldbook1. Preferences, checklist view state, bookmarks, and batch drafts were preserved.'
 }
 
 window.addEventListener('hashchange',route)
