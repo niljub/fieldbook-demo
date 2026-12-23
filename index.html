@@ -467,6 +467,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  */
 body,button,input,textarea,select,.tray input,.tray select,.tray button{font-family:Archivo,sans-serif!important}
 h1,h2,.tray h2,#score b em,.library .set b,dialog h2{font-family:Barlow,sans-serif!important}
+.bookNav{display:flex;gap:24px;align-items:center}
+.bookNav a{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:inherit}
+.bookNav [aria-current]{color:#ffca72;text-decoration:underline;text-underline-offset:6px}
+@media(max-width:740px){.bookNav{gap:4px;justify-content:space-between;font-size:14px}}
 [hidden]{display:none!important}
 body,button,input,select,textarea,small,label,dialog,.tray,.tray input,.tray select,.tray button,#score,.info b,.line,.stats button{font-family:Archivo,sans-serif!important}
 body{background:#f7f5ed;color:#103c32}
@@ -551,39 +555,122 @@ main{padding-bottom:44px}
 #mast a:focus-visible,main a:focus-visible{outline:3px solid #e5781d;outline-offset:3px}
 #binder .strip a{min-height:44px;display:flex;align-items:center}
 #hits a:focus-visible{scroll-margin:18px}
+#baseFoot{background:#0c392f;color:#fff9e9;margin:0;padding:30px 4%;border:0}
+#baseFoot>*,.story{line-height:1.5}
+#baseFoot>*{max-width:1140px;margin:0 auto}
+#baseFoot div,.switcher,.chips,#resumeSet,#record,#overview,.proof>div>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#baseFoot a{display:flex;align-items:center;min-height:44px}
+#baseFoot .brand{margin-right:auto;text-decoration:none;font-size:28px;color:#ffca72}
+#baseFoot p{color:#c4d8ce;font-size:14px;margin-top:14px}
+.story,#editions{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.story{padding:38px;background:#ede8d8;margin-bottom:42px;align-items:center}
+.story h2,#record h2,#resumeSet h2{margin:8px 0;font-size:clamp(32px,4vw,54px)}
+.proof{background:#fffdf7;padding:20px;border-top:5px solid #b6421e}
+.proof svg{width:44px}
+.proof>div>div{gap:8px;border-bottom:1px solid #cecabe;padding:8px 0;flex-wrap:nowrap}
+.proof span{font-size:14px;margin-left:auto}
+#practice,#archive{margin-top:16px}
+#practiceStatus{display:block;margin-top:8px}
+#book{padding-top:32px}
+#record,#resumeSet{background:#104638;color:#fffdf3;padding:26px;margin-bottom:28px;justify-content:space-between;border-left:7px solid #ffbd55}
+#record small,#resumeSet small{color:#ffca72}
+#record>div,#resumeSet>div{margin-right:auto;overflow-wrap:anywhere;min-width:0}
+#resumeSet .cta{background:#ffbd55;color:#103c32}
+#overview{font-size:14px;gap:24px}
+#overview b{display:block;font:700 44px Barlow}
+#viewPref{display:block;width:100%;background:#fffdf7;font:400 16px Archivo;margin:8px 0 18px}
+#editions{gap:0 36px}
+#editions a{display:flex;align-items:center;gap:16px;border-top:1px solid #a1aca1;padding:18px 0;text-decoration:none;font-weight:400;line-height:1.5;font-size:14px}
+#editions svg{width:22%;flex:none}
+#editions span{flex:1}
+#editions b{display:block;font:700 28px Barlow;text-transform:uppercase}
+#editions progress{accent-color:#115542;width:100%;display:block;margin:6px 0}
+#editions a:hover{background:#ffedc6}
+.switcher{border-bottom:2px solid;gap:0}
+.switcher button,.chips button{border-radius:0;border:0;font-weight:700}
+.switcher [aria-pressed=true]{background:#103c32;color:white}
+.chips{margin:12px 0;gap:6px}
+.chips [aria-pressed=true]{background:#ffca72;color:#103c32}
+.facets label:nth-child(2){display:none}
+.facets{grid-template-columns:2fr 1fr 1.6fr}
+@media(max-width:740px){
+#links{display:flex;order:3;width:100%;justify-content:space-between;border-top:1px solid #54766b;padding:0 0 4px}
+#mast nav{gap:0;font-size:15px}
+#mast .brand{min-height:52px}
+.story,#editions{grid-template-columns:1fr;gap:0}
+.story{padding:16px;margin-bottom:24px}
+.proof{margin-top:22px;padding:12px;font-size:14px}
+.proof svg{width:34px}
+.proof span{font-size:12px}
+#baseFoot div{gap:10px;font-size:14px}
+#baseFoot .brand{width:100%}
+#overview{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:10px}
+#record,#resumeSet{padding:16px;gap:12px;font-size:14px}
+#resumeSet .cta{padding:13px 10px}
+#resumeSet>div{width:100%}
+.chips{gap:0;justify-content:space-between}
+.chips button{padding:6px;font-size:13px}
+.facets{grid-template-columns:110px 1fr}
+.facets label:last-child{grid-column:auto}
+#sortBook{min-width:0;font-size:14px;max-width:45%}
+#editions b{font-size:24px}
+#editions svg{width:25%}
+#editions small{font-size:10px}
+}
+#hits{row-gap:0}
+#book select,#viewPref{min-height:44px}
+#hits em{line-height:1.5}
+@media(max-width:740px){
+#hits svg{width:24%}
+#hits b{font-size:23px;margin:4px 0}
+#hits em{margin:2px 0}
+#hits a{padding:12px 0}
+}
+@media(max-width:740px){.facets select{padding-inline:6px}#yearPick{font-size:16px}}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
 <a href="#home" class="brand" aria-label="Fieldbook home"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><path fill="#ffbd55" d="M7 3H44L39 11H14L10 41H1ZM17 14H37L32 22H24L23 26H30L25 33H22L21 41H12Z"/></svg>FIELDBOOK</a>
-<div id="links"><a href="#home">Home</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a></div>
+<div id="links" class="bookNav"><a href="#home">Home</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a></div>
 <a href="#account" class="acct"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 22a9 9 0 0 1 18 0"/></svg>Account</a>
-<button id="menuBtn" aria-controls="links" aria-expanded="false">Menu</button>
 </nav></header>
 <main id="home" hidden>
 <section class="lead"><div><small>Sports card collection book</small>
 <h1>Know your stack.<br><i>Finish the set.</i></h1>
 <p>Log cards by number, spot extra copies and take a verified missing list to your next card show.</p>
-<div class="buttons"><a class="cta" href="#collection">Try the demo →</a><a href="#catalog">Explore catalog</a></div>
+<div class="buttons"><a class="cta" id="startDemo" href="#sample-coastal/Base">Try the demo →</a><button id="startEmpty">Start empty</button></div>
 <div class="caption">Fictional cards · Saved on this device · No sign-up</div></div>
 <div class="cover" aria-hidden="true"><div id="fan"></div><small>Fieldbook &nbsp; / &nbsp; Sample series &nbsp; 01—03</small></div></section>
+<section class="story">
+<div><small>Inside the binder</small><h2>One number. Every copy.</h2><p>Enter a stack by printed number. Keep each parallel and serial separate. Two copies of #2 fill one slot and leave one spare.</p>
+<p>Check your stack before marking gaps as missing. Until you verify a set, blank slots stay unchecked.</p><a href="#collection">Open the collection →</a></div>
+<div class="proof"><small>Coastal League &nbsp; / &nbsp; Practice checklist</small><div id="sampleRows"></div>
+<button id="practice">Verify these three</button><span id="practiceStatus" role="status">Practice only · No changes saved</span></div></section>
 <div class="strip"><h2>On the checklist</h2><a href="#catalog">Browse all →</a></div>
 <div id="shelf"></div>
 </main>
+<main hidden id="book"><small>Local collection / Fictional releases</small><h1>My collection</h1>
+<div id="resumeSet"></div>
+<div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
+<div id="editions"></div></main>
 <main hidden id="directory"><small>Fictional releases / Card index</small><h1>Catalog</h1>
-<div class="facets"><label>Card or player<input type="search" id="queryCard" placeholder="Number, player or team"></label>
+<div class="switcher"><button id="byCard">Find cards</button><button id="bySet">Browse releases</button></div>
+<div class="chips" id="sportChips"></div><div class="facets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
 <label>Sport<select id="sportPick"></select></label><label>Year<select id="yearPick"></select></label><label>Checklist<select id="setPick"></select></label></div>
 <div class="strip"><b id="hitCount" role="status"></b><button id="clearFacets">Reset filters</button></div>
 <div id="hits"></div><button id="moreCards">Show more cards ↓</button></main>
 <main hidden id="profile"><small>Local demo / Account</small><h1>Collector profile</h1>
-<section class="profileGrid"><div><h2 id="nickname"></h2><p id="overview"></p><p>Demo only. This browser holds your collection. Clearing site data removes it. No login or cloud sync.</p>
+<div id="record"></div><section class="profileGrid"><div><h2>Profile &amp; preferences</h2><p>Demo only. This browser holds your collection. Clearing site data removes it. No login or cloud sync.</p>
 <label>Display name<input id="aliasInput" maxlength="32" autocomplete="off"></label>
-<button class="cta" id="saveAlias">Save name</button><p role="status" id="savedName"></p></div>
-<div><h2>Manage checklists</h2><p>Open a set to review it or download a CSV of counts by card number. Copy notes and serials stay in this browser.</p><div id="downloads"></div></div></section></main>
-<main id="binder" hidden><section class="strip"><a href="#collection">My collection</a><button onclick="sets()">All sets</button><button class="cta" onclick="quick()">+ Quick add</button></section>
+<label>Default checklist view<select id="viewPref"><option value="grid">Card grid</option><option value="list">Compact list</option></select></label><button class="cta" id="saveAlias">Save preferences</button><p role="status" id="savedName"></p></div>
+<div><h2>Manage checklists</h2><p>Open a set to review it or download a CSV of counts by card number. Copy notes and serials stay in this browser.</p><div id="downloads"></div><button id="archive">Download full collection · JSON</button><p class="caption">Includes copy details and notes. Keep this file private. Import is not available yet.</p></div></section></main>
+
+<main id="binder" hidden><section class="strip"><a href="#collection">← Library</a><button onclick="sets()">All sets</button><button class="cta" onclick="quick()">+ Quick add</button></section>
 <!-- end shell html --><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
 
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
 <div id=actions><span aria-live="polite" id=result></span><button onclick="copyList()">Copy visible list</button><button onclick="csv()" aria-label="Export set CSV">CSV</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div><button id=reset hidden onclick="byStatus(0)">Clear search and filters</button><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
+<footer id="baseFoot"><div><a href="#home" class="brand">FIELDBOOK</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a><a href="#account">Account &amp; data</a></div><p>Fictional demo · Your collection stays in this browser. Export it before clearing site data.</p></footer>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
 /* shared artwork */
@@ -635,7 +722,8 @@ function readBinder(){
   return d
  }catch{unavailable();return null}
 }
-let db=readBinder()||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:Array.from({length:sizes[i]},(_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
+const existingBook=readBinder()
+let db=existingBook||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:Array.from({length:sizes[i]},(_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
 while(db.sets.length<sizes.length)db.sets.push({checked:false,rows:Array.from({length:sizes[db.sets.length]},()=>[])})
 const total=()=>sizes[db.s]
 const code=(i,s=db.s)=>s===4?'NF-'+String(i+1).padStart(2,'0'):String(i+1)
@@ -648,7 +736,7 @@ function restore(){
  try{saved=JSON.parse(sessionStorage.getItem(viewKey()))}catch{}
  q.value=saved?.term||''
  f.selectedIndex=saved?.filter>=0&&saved.filter<6?saved.filter:0
- list=!!saved?.list
+ list=saved?.list??(defaultView()==="list")
 }
 function remember(){
  try{sessionStorage.setItem(viewKey(),JSON.stringify({term:q.value,filter:f.selectedIndex,list}))}catch{}
@@ -720,6 +808,10 @@ window.addEventListener('storage',e=>{
  db.sets=latest.sets
  toast.innerHTML=''
  draw()
+ if(!book.hidden)libraryPage()
+ if(!directory.hidden)searchIndex()
+ if(!profile.hidden)accountPage()
+ startEmpty.hidden=true
  if(showing)modal.querySelector('.query input').oninput()
 })
 function sets(){
@@ -1279,56 +1371,77 @@ for(const [node,items,label] of [[sportPick,sports,'sports'],[yearPick,years,'ye
  node.add(new Option('All '+label,''))
  for(const v of new Set(items))node.add(new Option(v,v))
 }
-let shown=24
+const batchSize=()=>innerWidth<=740?6:12
+let shown=batchSize()
+hits.onclick=e=>{
+ const link=e.target.closest('a')
+ if(link)history.replaceState({shown,index:[...hits.children].indexOf(link),y:scrollY},'')
+}
 function searchIndex(){
  const term=queryCard.value.trim().toLowerCase().replace(/^#/,'')
+ byCard.setAttribute('aria-pressed',String(!browse))
+ bySet.setAttribute('aria-pressed',String(browse))
+ searchCaption.textContent=browse?'Release name':'Card or player'
+ queryCard.placeholder=browse?'Search releases':'Number, player or team'
+ setPick.parentElement.hidden=browse
+ for(const btn of sportChips.children)btn.setAttribute('aria-pressed',String(btn.value===sportPick.value))
  const matches=[]
  catalog.forEach((name,s)=>{
  if((sportPick.value&&sportPick.value!==sports[s])||(yearPick.value&&yearPick.value!=years[s])||(setPick.value&&setPick.value!==name))return
+ if(browse){if(name.toLowerCase().includes(term))matches.push(s);return}
  db.sets[s].rows.forEach((copies,i)=>{
  const {player,team}=sampleIdentity(i,s),n=code(i,s),exact=n.toLowerCase()===term
  if(term&&!exact&&!(player+' '+team+' '+name).toLowerCase().includes(term))return
  matches.push({player,team,n,s,i,name,copies,exact})
  })})
+ if(browse){
+ hitCount.textContent=matches.length+(matches.length===1?' checklist':' checklists')
+ hits.innerHTML=matches.map(s=>edition(s,true)).join('')||'<p>No releases match. Reset filters to see every checklist.</p>'
+ moreCards.hidden=true
+ return
+ }
  matches.sort((a,b)=>Number(b.exact)-Number(a.exact))
- hitCount.textContent=matches.length+' '+(matches.length===1?'card':'cards')+' found'
+ hitCount.textContent=Math.min(shown,matches.length)+' of '+matches.length+' '+(matches.length===1?'card':'cards')+' found'
  hits.innerHTML=matches.slice(0,shown).map(({player,team,n,s,i,name,copies})=>`<a href="${fragments[s]}/${n}">${artAt(s,i)}<span><small>${years[s]} / ${name}</small><b>#${n} · ${player}</b>${team}<em>${copies.some(v=>v!==2)?'Owned':copies.length?'Pending':db.sets[s].checked?'Missing':'Unchecked'} · View →</em></span></a>`).join('')||'<p>No cards match. Try a printed number like NF-01 or reset your filters.</p>'
  moreCards.hidden=shown>=matches.length
 }
 function updateIndex(){
- shown=24
+ shown=batchSize()
  const params=new URLSearchParams()
+ if(browse)params.set("mode","sets")
  controls.forEach(node=>{if(node.value)params.set(node.id,node.value)})
  history.replaceState(null,'','#catalog'+(params.size?'?'+params:''))
  searchIndex()
 }
 controls.forEach(n=>n.oninput=updateIndex)
 clearFacets.onclick=()=>{controls.forEach(n=>n.value='');updateIndex();queryCard.focus()}
-moreCards.onclick=()=>{let start=shown;shown+=24;searchIndex();hits.children[start]?.focus()}
+moreCards.onclick=()=>{let start=shown;shown+=batchSize();searchIndex();hits.children[start]?.focus()}
+function defaultView(){try{return localStorage.fieldbookView==='list'?'list':'grid'}catch{return 'grid'}}
 function accountPage(){
  let name='Guest collector'
  try{name=localStorage.fieldbookName||name}catch{}
- nickname.textContent=name
+ record.innerHTML='<div><small>Local collector</small><h2 id="nickname"></h2></div><div id="overview"></div>'
+ el('nickname').textContent=name
+ viewPref.value=defaultView()
  aliasInput.value=name
  savedName.textContent=''
  const rows=db.sets.flatMap(set=>set.rows)
- overview.textContent=rows.flat().length+' copies · '+rows.filter(a=>a.some(v=>v!==2)).length+' positions owned · '+rows.flat().filter(v=>v===2).length+' pending'
+ el('overview').innerHTML=[[rows.flat().length,'Copies'],[rows.filter(a=>a.some(v=>v!==2)).length,'Positions owned'],[rows.reduce((n,a)=>n+extra(a),0),'Extras'],[rows.flat().filter(v=>v===2).length,'Pending']].map(([v,label])=>`<span><b>${v}</b>${label}</span>`).join('')
  downloads.innerHTML=catalog.map((name,s)=>`<div><a href="${fragments[s]}">${name} →</a><button aria-label="Download ${name} CSV" onclick="csv(${s})">CSV</button></div>`).join('')
 }
-saveAlias.onclick=()=>{try{localStorage.fieldbookName=aliasInput.value.trim();accountPage();savedName.textContent='Saved on this device.'}catch{savedName.textContent='Browser storage unavailable.'}}
-function toggleMenu(open){links.classList.toggle('expanded',open);menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'Close':'Menu'}
-menuBtn.onclick=()=>toggleMenu(!links.classList.contains('expanded'))
-mast.onclick=e=>{if(e.target.closest('a'))toggleMenu(false)}
-mast.onkeydown=e=>{if(e.key==='Escape'){toggleMenu(false);menuBtn.focus()}}
+saveAlias.onclick=()=>{try{localStorage.fieldbookName=aliasInput.value.trim();localStorage.fieldbookView=viewPref.value
+ catalog.forEach((_,i)=>{const key='fieldbook:view:'+i;const pref=JSON.parse(sessionStorage.getItem(key)||'{}');sessionStorage.setItem(key,JSON.stringify({...pref,list:viewPref.value==='list'}))})
+ accountPage();savedName.textContent='Saved on this device.'}catch{savedName.textContent='Browser storage unavailable.'}}
 function route(){
+ firstVisit()
  const [hash,params]=location.hash.split('?')
  const s=fragments.findIndex(h=>hash===h||hash.startsWith(h+'/'))
- const page=s>=0||hash==='#collection'?binder:hash==='#catalog'?directory:hash==='#account'?profile:home
+ const page=s>=0?binder:hash==='#collection'?book:hash==='#catalog'?directory:hash==='#account'?profile:home
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
- toggleMenu(false)
- for(const node of [home,directory,profile,binder])node.hidden=node!==page
- const active=page===binder?'collection':page===directory?'catalog':page===profile?'account':'home'
- menuBtn.classList.toggle('current',active==='collection'||active==='catalog')
+
+ for(const node of [home,directory,profile,binder,book])node.hidden=node!==page
+ const active=page===binder||page===book?'collection':page===directory?'catalog':page===profile?'account':'home'
+
  for(const link of mast.querySelectorAll('a:not(.brand)')){
  if(link.hash==='#'+active)link.setAttribute('aria-current','page')
  else link.removeAttribute('aria-current')
@@ -1339,14 +1452,77 @@ function route(){
  choose(s<0?db.s:s,true)
  const pos=current().rows.findIndex((_,i)=>hash===fragments[s]+'/'+code(i))
  if(pos>=0)detail(pos)
- }else if(page===directory){
+ if(hash===fragments[s]+"/quick"){history.replaceState(null,"",fragments[s]);quick()}
+ }else if(page===book){libraryPage()}else if(page===directory){
+ shown=history.state?.shown||batchSize()
  const query=new URLSearchParams(params)
+ browse=query.get("mode")==="sets"
  controls.forEach(n=>n.value=query.get(n.id)||'')
  hitCount.textContent='Searching…'
  try{searchIndex()}catch{hitCount.textContent='Catalog unavailable. Reload to retry.';hits.replaceChildren();moreCards.hidden=true}
  }else if(page===profile)accountPage()
  const h=page.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)
+ if(page===directory&&history.state?.index>=0){
+ hits.children[history.state.index]?.focus({preventScroll:true})
+ scrollTo(0,history.state.y)
+ }
 }
+let browse=false
+bySet.onclick=()=>{browse=true;setPick.value=queryCard.value='';updateIndex()}
+byCard.onclick=()=>{browse=false;queryCard.value='';updateIndex()}
+for(const value of ['',...new Set(sports)]){
+ const b=document.createElement('button')
+ b.value=value;b.textContent=value||'All sports'
+ b.onclick=()=>{sportPick.value=value;updateIndex()}
+ sportChips.append(b)
+}
+function firstVisit(){
+ const returning=existingBook||readBinder()
+ startEmpty.hidden=!!returning||!usable
+ if(returning){
+ startDemo.href='#collection';startDemo.textContent='Continue collecting →'
+ }
+}
+startEmpty.onclick=()=>{
+ if(readBinder()||!usable){firstVisit();return}
+ db.sets.forEach(set=>{set.rows=set.rows.map(()=>[]);set.checked=false})
+ save();location.hash='#collection'
+}
+function preview(checked){
+ sampleRows.innerHTML=['Owned','1 extra copy',checked?'Missing':'Unchecked'].map((status,i)=>`<div>${artAt(0,i)}<b>#${i+1} · ${sampleIdentity(i,0).player}</b><span>${status}</span></div>`).join('')
+ practice.textContent=checked?'Reset practice':'Verify these three'
+ practiceStatus.textContent=checked?'1 verified gap · #3 Theo Park':'Practice only · No changes saved'
+ practice.onclick=()=>preview(!checked)
+}
+preview(false)
+function summary(s){
+ const {rows,checked}=db.sets[s]
+ const count=rows.filter(a=>a.some(v=>v!==2)).length
+ const pending=rows.flat().filter(v=>v===2).length
+ const extras=rows.reduce((n,a)=>n+extra(a),0)
+ const percent=Math.round(count/rows.length*100)
+ return {count,pending,percent,extras,gaps:rows.filter(a=>!a.length).length,checked}
+}
+function edition(s,browsing=false){
+ const {count,pending,percent,extras,gaps,checked}=summary(s)
+ return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${gaps?gaps+(checked?' missing':' unchecked'):'All slots filled'}${pending?' · '+pending+' pending':''}${extras?' · '+extras+' extra':''} →`}</span></a>`
+}
+function libraryPage(){
+ const ids=[...new Set([db.s,...(db.recent||[]),...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
+ const empty=!db.sets.some(set=>set.rows.some(a=>a.length))
+ resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
+ if(sortBook.selectedIndex===1)ids.sort((a,b)=>summary(b).percent-summary(a).percent)
+ if(sortBook.selectedIndex===2)ids.sort((a,b)=>years[b]-years[a])
+ editions.innerHTML=ids.map(i=>edition(i)).join('')
+}
+sortBook.onchange=libraryPage
+archive.onclick=()=>{
+ const link=document.createElement('a')
+ link.download='fieldbook-local.json'
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,catalog,variants,collection:db},null,2)],{type:'application/json'}))
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+
 window.addEventListener('hashchange',route)
 route()
 /* end shell js */
