@@ -126,65 +126,185 @@ main>section:first-child{gap:0}
 @media(max-width:520px){.grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){nav strong{font-size:21px}nav button{padding:6px}#season{font-size:11px}.info{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.art:hover{transform:none}}
+
+#actions{display:flex;gap:6px;flex-wrap:wrap}
+#actions button:first-of-type{margin:0 0 0 auto}
+#actions button{min-width:44px;padding:0 5px;font-size:14px;min-height:44px}
+#reset{min-height:44px;margin:6px 0 12px}
+#result{flex:1}
+#cards button{scroll-margin-block:80px}
+#toast{pointer-events:none}
+#toast button{pointer-events:auto}
+#storage{background:#ffebbe;padding:10px}
+#view:before{content:none!important}
+@media(max-width:520px){
+ #actions{gap:4px}
+ #actions button{font-size:13px;padding:0 1px}
+ #result{font-size:13px}
+ #score button{font-size:14px}
+ #f,#q{font-size:16px}
+}
+@media(forced-colors:active){.track i{border:1px solid CanvasText}.track .filled{background:Highlight;forced-color-adjust:none}}
+#modal.library{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:32px max(5vw,calc((100vw - 1080px)/2));background:#f7f5ed;border-radius:0;border-top:8px solid #15372d;overscroll-behavior:contain}
+#modal.library h2{font:700 clamp(32px,5vw,56px)/1.05 Georgia;letter-spacing:-1.6px;margin:12px 0}
+.library .back{padding:0;border:0;text-decoration:underline}
+.library .query{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px;border-block:1px solid #99a99e;padding:16px 0;margin:10px 0}
+.library .query>*{min-width:0;width:100%;font-size:16px}
+.library .recent{display:flex;flex-wrap:wrap;gap:6px}
+.library .recent button{background:#15372d;color:#fff9dd}
+.library .shelf{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.library .set{padding:12px 8px;margin:0;gap:14px;border:0;border-top:1px solid #9aa99e;border-radius:0}
+.library .set>span{flex:1;min-width:0;font-size:14px}
+.library .set small{font-size:11px;color:#784725}
+.library .set b{display:block;font:700 23px Georgia;letter-spacing:-.6px;margin:4px 0}
+.library .set svg{width:82px;flex-shrink:0}
+.library .set progress{height:10px}
+#modal.library h3{font:bold 13px monospace;letter-spacing:1px;text-transform:uppercase;margin:10px 0}
+#cards article{content-visibility:auto;contain-intrinsic-size:auto 250px}
+#cards .line{contain-intrinsic-size:auto 54px}
+@media(max-width:760px){
+ #modal.library{padding:16px 12px}
+ .library .query{grid-template-columns:1.1fr .92fr 1fr;gap:4px;padding:10px 0}
+ .library .query input{grid-column:1/-1}
+ .library .query select{padding:4px;font-size:14px}
+ .library .shelf{grid-template-columns:1fr}
+ .library .set svg{width:65px}
+ .library .set b{font-size:20px}
+ .library .recent button{font-size:14px}
+}
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
-<main><section class=row><div><small id=season></small><h1 id=titleSet></h1></div><div id=score></div></section>
+<main><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
 
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
-<div id=actions><span aria-live="polite" id=result></span><button onclick="copyList()">Copy visible list</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
+<div id=actions><span aria-live="polite" id=result></span><button onclick="copyList()">Copy visible list</button><button onclick="csv()" aria-label="Export set CSV">CSV</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div><button id=reset hidden onclick="byStatus(0)">Clear search and filters</button><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
 /* shared artwork */
 const colors=['#17645b','#b43926','#265886','#642f41','#be592b','#25434c'];
 function jersey(i,s,n,caption,club){
 let c=colors[(i+s)%6]
+if(s>0){
+ const ice=s===2,hoops=s===1,insert=s===4
+ const bg=ice?'#102f50':hoops?'#432338':insert?'#20243c':'#113f39'
+ const ink=ice?'#a9eaf0':hoops?'#ff975c':insert?'#ffcf72':'#def29b'
+ const angle=i%5*8-16
+ const ball=hoops?`<circle r="54" fill="#fa8535"/><path d="M-54 0H54M0 -54V54M-36 -40Q9 0 -36 40M36 -40Q-9 0 36 40" fill="none" stroke="#401c27" stroke-width="4"/>`:
+ ice?`<path d="M-54 -18V18A54 22 0 0 0 54 18V-18" fill="#081728" stroke="#bbf1ff" stroke-width="3"/><ellipse cy="-18" rx="54" ry="22" fill="#305387" stroke="#bbf1ff" stroke-width="3"/><path d="M-50 12Q0 46 50 12" fill="none" stroke="#7ce2f3" stroke-width="5"/>`:
+ `<circle r="53" fill="#fff3d0"/><path fill="#2f3638" d="M0 -23L22 -6L14 19H-14L-22 -6Z M-19 -49L0 -36L19 -49Z M-52 -10L-37 -1L-40 18L-52 10Z M52 -10L37 -1L40 18L52 10Z M-38 37L-15 35L-11 51Z M38 37L15 35L11 51Z"/><path d="M0 -23V-40M-22 -6L-39 0M22 -6L39 0M14 19L18 37M-14 19L-18 37" stroke="#2f3638" stroke-width="3"/>`
+ const field=ice?'<path d="M0 140L200 46L200 92L0 177Z M0 184L200 104V111L0 196Z"/>':hoops?'<path d="M0 30H200L0 161Z M200 80V180H38Z"/>':'<path d="M0 30L100 92L200 30V114L100 178L0 114Z"/>'
+ return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff5dd" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${bg}"/><g fill="${c}">${field}</g><text x="10" y="21" font-size="12" letter-spacing="2">${ice?'FROST':hoops?'COURT':insert?'NIGHTFALL':'CUP'}</text><text text-anchor="end" x="190" y="21" font-size="15">#${n}</text><g transform="translate(100 106) rotate(${angle})" stroke="${ink}" fill="none" stroke-width="2">${ice?'<path d="M-92 -21H-55M-110 -3H-65M-100 20H-67"/>':'<circle r="67"/><circle r="75" stroke-dasharray="2 7"/>'}</g><g transform="translate(100 106) rotate(${angle})">${ball}</g><path d="M10 185H190" stroke="${ink}" stroke-width="3"/><text x="100" y="212" text-anchor="middle" font-size="20" font-family="Georgia" font-style="italic">${caption}</text><text x="100" y="235" text-anchor="middle" letter-spacing="2" fill="${ink}" font-size="11">${club.toUpperCase()}</text></svg>`
+}
 return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${c}"/><path d="M0 170L200 30V115L0 245Z" fill="#ffffff26"/><path d="M0 182L200 42M0 190L200 50" stroke="#ffe095" stroke-width="2"/><text x="12" y="22" font-size="12">FB / 0${s+1}</text><text x="188" y="22" text-anchor="end" font-size="16">#${String(n).padStart(2,'0')}</text>
 <g transform="rotate(${i%2?6:-6} 100 110)"><path d="M76 44Q100 74 124 44L151 53L${s===1?'146 94':'180 96L151 113L141 97'}L142 175H58L59 97L${s===1?'54 94':'49 113L20 96'}L49 53Z" stroke="#112923" stroke-width="3"/>${["","<path d='M69 56L69 144M131 56L131 144' stroke='#cf4941' stroke-width='6'/>","<path d='M70 55L70 146M87 66V146M104 68V146M121 60V146' stroke='#265886' opacity='.2' stroke-width='8'/>","<path d='M60 81L140 81' stroke='#642f41' stroke-width='16'/>","<path d='M61 129L138 65' stroke='#efaf51' stroke-width='16'/>","<path d='M61 88H140M61 136H140' stroke='#25434c' stroke-width='6'/>"][i%6]}<path d="M60 148H140M60 160H140M75 44Q100 79 125 44" fill="none" stroke="${c}" stroke-width="6"/><text fill="${c}" text-anchor="middle" x="100" y="132" font-size="${String(n).length>2?42:62}" letter-spacing="-4">${n}</text></g>
 <text text-anchor="middle" x="100" y="213" font-size="21" font-family="Georgia" font-style="italic">${caption}</text><text text-anchor="middle" x="100" y="235" letter-spacing="2" font-size="10">${club.toUpperCase()}</text></svg>`}
 /* end artwork */
-const catalog=['Coastal League','Metro Hoops','North Ice'],sports=['Football','Basketball','Hockey'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],names='Elio Vega|Amir Costa|Theo Park|Nico Reyes|Jon Bell|Milo Silva|Alex Fox|Jonas West|Kai Cruz|Levi Snow|Arlo King|Pax Yu|Ren Moss|Luca Dean|Max Lane|Rui Cole|Sam Hill|Jan Hunt|Taj Wolf|Cole Gray|Kian Hall|Felix Bay|Ray Wood|Omar Ruiz'.split('|'),variants=['Base','Gold foil','Pending']
-let db=JSON.parse(localStorage.fieldbook1||'null')||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:names.map((_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
+const catalog=['Coastal League','Metro Hoops','North Ice','Meridian Cup','Meridian Cup · Nightfall'],sizes=[24,24,24,216,12],years=[2026,2026,2025,2025,2025],groups=['Base','Base','Base','Base','Inserts'],sports=['Football','Basketball','Hockey','Football','Football'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],names='Elio Vega|Amir Costa|Theo Park|Nico Reyes|Jon Bell|Milo Silva|Alex Fox|Jonas West|Kai Cruz|Levi Snow|Arlo King|Pax Yu|Ren Moss|Luca Dean|Max Lane|Rui Cole|Sam Hill|Jan Hunt|Taj Wolf|Cole Gray|Kian Hall|Felix Bay|Ray Wood|Omar Ruiz'.split('|'),variants=['Base','Gold foil','Pending']
+let usable=true
+function unavailable(){usable=false;storage.hidden=false;storage.textContent='Storage unavailable. Changes are temporary. Export the checklist before leaving.'}
+function readBinder(){
+ try {
+  const d=JSON.parse(localStorage.fieldbook1||'null')
+  if(!d)return null
+  if(!Number.isInteger(d.s)||!d.sets[d.s]||![3,5].includes(d.sets.length)||!d.sets.every((set,s)=>set.rows.length===sizes[s]&&set.rows.every(row=>Array.isArray(row)&&row.every(v=>[0,1,2].includes(v)))))throw Error()
+  return d
+ }catch{unavailable();return null}
+}
+let db=readBinder()||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:Array.from({length:sizes[i]},(_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
+while(db.sets.length<sizes.length)db.sets.push({checked:false,rows:Array.from({length:sizes[db.sets.length]},()=>[])})
+const total=()=>sizes[db.s]
+const code=(i,s=db.s)=>s===4?'NF-'+String(i+1).padStart(2,'0'):String(i+1)
 function current(){return db.sets[db.s]}
 function meta(i){const set=current();set.notes??={};return set.notes[i]??={}}
-function save(){try{localStorage.fieldbook1=JSON.stringify(db)}catch{alert("Storage unavailable. Changes are temporary.")}}
+function save(){if(usable)try{localStorage.fieldbook1=JSON.stringify(db)}catch{unavailable()}}
+const viewKey=()=> 'fieldbook:view:'+db.s
+function restore(){
+ let saved
+ try{saved=JSON.parse(sessionStorage.getItem(viewKey()))}catch{}
+ q.value=saved?.term||''
+ f.selectedIndex=saved?.filter>=0&&saved.filter<6?saved.filter:0
+ list=!!saved?.list
+}
+function remember(){
+ try{sessionStorage.setItem(viewKey(),JSON.stringify({term:q.value,filter:f.selectedIndex,list}))}catch{}
+}
 function help(){show('<h2>Your binder</h2><p>Tap + for a Base copy. Open the card for foil, condition and serial details. Use Quick add for a stack.</p><p>Each mark represents a checklist number. Green means collected, gold marks extra copies and rust means pending identification. Gray slots stay unchecked until you verify the set.</p><p>Fictional cards only. Changes stay in this browser.</p>')}
-function player(i){return names[(i+db.s*7)%24].split(' ')[0]+' '+names[(i+db.s*11)%24].split(' ')[1]}
-function art(i,s=db.s){return jersey(i,s,i+1,s===db.s?player(i):catalog[s],teams[i%6])}
+function player(i){return names[(i+db.s*7)%24].split(' ')[0]+' '+names[(i+db.s*11+Math.floor(i/24))%24].split(' ')[1]}
+function art(i,s=db.s){return jersey(i,s,code(i,s),s===db.s?player(i):s===4?'Nightfall':catalog[s],teams[i%6])}
 function extra(a){const known=a.filter(x=>x!==2);return known.length-new Set(known).size}
 function byStatus(index){f.selectedIndex=index;q.value='';draw();f.focus()}
 function state(a){let count=a.filter(x=>x!==2).length;return extra(a)>0?'Duplicates':count?'Owned':a.length?'Pending':current().checked?'Missing':'Unchecked'}
 function copyList(){
-let text=catalog[db.s]+" • "+f.value+"\n"+Array.from(cards.children,x=>x.querySelector(".art").getAttribute("aria-label").slice(8)).map(name=>"#"+(names.findIndex((_,i)=>player(i)===name)+1)+" "+name).join("\n")
-show('<h2>Checklist</h2><p>Copy the visible cards for your next trade.</p><textarea style="width:100%;height:220px" readonly></textarea><button class=primary onclick="copyText(this)">Copy list</button>')
+let text=catalog[db.s]+" • "+f.value+"\n"+Array.from(cards.children,x=>Number(x.dataset.pos)).map(i=>"#"+code(i)+" "+player(i)).join("\n")
+show('<h2>Checklist</h2><p>Copy the visible cards for your next trade.</p><textarea aria-label="Visible checklist" style="width:100%;height:220px" readonly></textarea><button class=primary onclick="copyText(this)">Copy list</button>')
 modal.querySelector("textarea").value=text
 }
 async function copyText(btn){let area=modal.querySelector("textarea");area.select();try{await navigator.clipboard.writeText(area.value);btn.textContent="Copied"}catch{btn.textContent="Selected • copy manually"}}
 function draw(){
+remember()
+const prior=document.activeElement.closest('article')
+const kind=document.activeElement.matches('.art')?'.art':'.info button'
+const position=prior?.dataset.pos
+const oldIndex=prior?[...cards.children].indexOf(prior):-1
+
 const incomplete=!current().checked
 f.options[4].textContent=incomplete?'Missing · verify first':'Missing'
 f.options[4].disabled=incomplete && f.selectedIndex!==4
 
 let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
-season.textContent='2026 / '+sports[db.s]+' • Fictional demo'
+season.textContent=years[db.s]+' / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
 const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
-score.innerHTML=`<b>${owned} / 24 collected <em>${Math.round(owned/24*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="24">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
+score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#0*/,'')
 cards.innerHTML=rows.map((a,i)=>{
 let st=state(a),has=['Duplicates','Owned'].includes(st)
-if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?+term!==i+1:!(player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
-return `<article class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}" onclick="detail(${i})">${list?'<small>#'+String(i+1).padStart(2,'0')+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base" onclick="add(${i})">+</button></div></article>`
+if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?+term!==i+1:!(code(i)+' '+player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
+return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}, #${code(i)}, ${teams[i%6]}, ${st}" onclick="detail(${i})">${list?'<small>#'+code(i).padStart(2,'0')+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
 }).join('')
-result.textContent=cards.childElementCount+(cards.childElementCount===1?' card shown':' cards shown')+(!cards.childElementCount?' · Clear search or choose All cards.':'')+(f.selectedIndex===4&&!checked?' Verify your set first.':'')
+const count=cards.childElementCount
+reset.hidden=!!count
+result.textContent=count?count+(count===1?' card':' cards'):f.selectedIndex===4&&!checked?'Verify your set to see missing cards.':q.value?'No matching cards.':f.value==='Missing'?'No missing cards.':f.value==='Duplicates'?'No extra copies.':'No cards in this view.'
+if(prior){
+ const next=cards.querySelector('[data-pos="'+position+'"]')||cards.children[Math.min(oldIndex,count-1)]
+ ;(next?.querySelector(kind)||reset).focus()
 }
-function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;if(!modal.open)modal.showModal()}
-function sets(){show('<h2>Find a set</h2><p>Fictional 2026 editions. Start fresh or explore the sample binder.</p>'+catalog.map((n,s)=>`<button class=set aria-current="${s===db.s}" onclick="choose(${s})">${art(0,s)}<span><small>${sports[s]}</small><br><b>${n}</b><br>${db.sets[s].rows.filter(a=>a.some(x=>x!==2)).length} / 24 collected${s===db.s?" · Current":""}</span></button>`).join(''))}
-function choose(s){db.s=s;q.value='';f.selectedIndex=0;save();modal.close();toast.innerHTML='';draw();scrollTo(0,0)}
-function change(msg,fn){let prev=structuredClone(current());fn();save();draw();clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
+}
+function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Fieldbook');if(!modal.open)modal.showModal()}
+function sets(){
+ modal.classList.add('library')
+ show(`<small>Fieldbook / Fictional catalog</small><h2>Collection library</h2>
+ <button class="back" onclick="modal.close()">← Return to ${catalog[db.s]}</button>
+ <section class="query"><input type="search" placeholder="Search releases or sports" aria-label="Search releases">
+ ${[sports,years,groups].map((items,i)=>`<select aria-label="${['Sport','Year','Group'][i]}"><option value="">All ${['sports','years','groups'][i]}</option>${[...new Set(items)].map(item=>'<option>'+item+'</option>').join('')}</select>`).join('')}</section>
+ <div id="shelf"></div>`)
+ const controls=[...modal.querySelectorAll('.query input,.query select')]
+ function render(){
+  const [q,sport,year,group]=controls.map(x=>x.value.trim())
+  const matches=catalog.map((_,i)=>i).filter(i=>(!sport||sports[i]===sport)&&(!year||String(years[i])===year)&&(!group||groups[i]===group)&&[catalog[i],sports[i],years[i],groups[i]].join(' ').toLowerCase().includes(q.toLowerCase()))
+  const filtered=!!(q||sport||year||group)
+  const recent=[db.s,...(db.recent||[]).filter(i=>matches.includes(i)&&i!==db.s)].slice(0,3)
+  const count=i=>db.sets[i].rows.filter(a=>a.some(v=>v!==2)).length
+  const resume=matches.filter(i=>count(i)>0&&count(i)<sizes[i])
+  const line=i=>`<button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${db.sets[i].checked?'Verified':count(i)?'In progress':'Start'}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>`
+  const shelf=modal.querySelector('#shelf')
+  shelf.innerHTML=(!filtered?`<h3>Recent & in progress</h3><div class="recent">${[...new Set([...recent,...resume])].map(i=>`<button onclick="choose(${i})">${catalog[i]} · ${count(i)}/${sizes[i]}</button>`).join('')}</div>`:'')+
+    `<h3 aria-live="polite">${matches.length} checklists</h3><div class="shelf">${matches.map(line).join('')}</div>`+
+    (matches.length?'':'<p>No releases match these filters.</p><button id="clearLibrary">Clear filters</button>')
+  if(!matches.length)shelf.querySelector('button').onclick=()=>{controls.forEach(el=>el.value='');render();controls[0].focus()}
+ }
+ controls.forEach(el=>el.oninput=render)
+ render()
+ modal.scrollTop=0
+}
+modal.addEventListener('close',()=>modal.classList.remove('library'))
+function choose(s){db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,3);db.s=s;restore();save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
+function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
-function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
+modal.addEventListener('close',()=>delete modal.dataset.origin)
+function detail(i){modal.dataset.origin=i;show(`<div class=detailArt>${art(i)}</div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
 function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;const notes=meta(i);delete notes[j]
 if(v<0)for(let k=j+1;k<current().rows[i].length;k++){notes[k-1]=notes[k];delete notes[k]}
 current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
@@ -255,7 +375,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
   e.preventDefault()
   if(waiting)return
   const numbers=field.value.trim().split(/[\s,;]+/).map(x=>x.replace(/^#/,''))
-  if(numbers.length>50||numbers.some(n=>!/^\d{1,6}$/.test(n))){
+  if(numbers.length>50||numbers.some(n=>!/^(?:[a-z]{1,4}-)?\d{1,6}$/i.test(n))){
    note.textContent=t('Enter 1–50 printed numbers.','Bitte 1–50 Nummern eingeben.');return
   }
   waiting=true;discard.disabled=true;go.disabled=true;field.readOnly=true;get('.cancel').disabled=true
@@ -323,7 +443,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
 /* end tray js */
 function copyEdit(i,j){
  const v=current().rows[i][j]
- show(`<small>${catalog[db.s]} / #${i+1}</small><h2>${player(i)}</h2><p>${variants[v]} · Copy ${j+1}</p><form><div id="fields"></div><button class="gold">Save copy</button></form>`)
+ show(`<small>${catalog[db.s]} / #${code(i)}</small><h2>${player(i)}</h2><p>${variants[v]} · Copy ${j+1}</p><form><div id="fields"></div><button class="gold">Save copy</button></form>`)
  copyFields(modal.querySelector('#fields'),{...meta(i)[j],limit:v===1?75:0})
  const form=modal.querySelector('form')
  form.querySelector('input:enabled').focus()
@@ -336,14 +456,17 @@ function copyEdit(i,j){
 }
 function quick(){
  reviewTray({
-  title:catalog[db.s]+' · 01–24',
-  lookup:async n=>+n>=1&&+n<=24&&n.length<=2?variants.map((v,j)=>({id:n+'-'+j,limit:j===1?75:0,base:j===0,label:v+' · '+player(+n-1),i:+n-1,j})):[],
+  title:catalog[db.s]+' · '+code(0)+'–'+code(total()-1),
+  lookup:async n=>{
+   const i=db.s===4?current().rows.findIndex((_,k)=>code(k)===n.toUpperCase()):/^\d{1,3}$/.test(n)?Number(n)-1:-1
+   return i>=0&&i<total()?variants.map((v,j)=>({id:code(i)+'-'+j,limit:j===1?75:0,base:j===0,label:v+' · '+player(i),i,j})):[]
+  },
   commit:async rows=>change(rows.length+' copies added',()=>{
    for(const {i,j,serial} of rows){if(serial)meta(i)[current().rows[i].length]={serial};current().rows[i].push(j);if(j===2)current().checked=false}
   })
  })
 }
-function verify(){show('<h2>Checked all 24?</h2><p>Confirm you reviewed the entire set. Empty slots will be marked missing. Pending copies stay unresolved.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
-function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Number,Player,Status,Base,Gold,Pending\n'+current().rows.map((r,i)=>[i+1,player(i),state(r),...variants.map((_,j)=>r.filter(v=>v===j).length)].join(',')).join('\n')]));a.download=catalog[db.s]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-draw()
+function verify(){show('<h2>Checked all '+total()+' positions?</h2><p>Confirm you reviewed '+catalog[db.s]+'. Only this checklist counts. Parallel copies share one position. Empty slots will be marked missing. Pending copies stay unresolved.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
+function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Number,Player,Status,Base,Gold,Pending\n'+current().rows.map((r,i)=>[code(i),player(i),state(r),...variants.map((_,j)=>r.filter(v=>v===j).length)].join(',')).join('\n')]));a.download=catalog[db.s]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+restore();draw()
 </script></html>
