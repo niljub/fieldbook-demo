@@ -140,6 +140,42 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 .trade .tradeFilters select{font-family:inherit}
 .trade .rule{font-family:inherit}
 @media(max-width:360px){.trade strong{font-size:21px}.tradeTools button:last-child{flex:1.5}}
+
+.stackReview .partialGuide {
+  clear: both;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  background: #ffedc6;
+  border-left: 4px solid #a6531d;
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (max-width: 370px) {
+  .stackReview .lines > label {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.stackReview .finishPicker {
+ position:relative; display:flex; align-items:center; min-height:44px;
+ background:white; border:1px solid #70857d; padding:7px 28px 7px 9px;
+ font:500 16px/1.3 Archivo,sans-serif; text-transform:none; letter-spacing:0;
+ min-width:0; overflow-wrap:anywhere; box-sizing:border-box;
+}
+.finishPicker::after {
+ content:""; position:absolute; right:12px; top:calc(50% - 6px);
+ width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0;
+ transform:rotate(45deg); pointer-events:none;
+}
+.stackReview .lines .finishPicker select {
+ position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; min-height:0;
+}
+.finishPicker:has(select:invalid) {border:2px solid #a6531d}
+.finishPicker:focus-within {outline:3px solid #a6531d; outline-offset:2px}
+@media (forced-colors:active) {
+ .finishPicker:focus-within {outline-color:Highlight}
+}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -730,6 +766,16 @@ main{padding-bottom:44px}
 /* shared artwork */
 const colors=['#17645b','#b43926','#265886','#642f41','#be592b','#25434c'];
 function jersey(i,s,n,caption,club){
+// Keep the printed name between the illustration and club line.
+if(caption.length>14){
+ const middle=Math.ceil(caption.length/2)
+ const breaks=Array.from(caption.matchAll(/[ -]/g),m=>m.index+1)
+ const cut=breaks.reduce((best,x)=>Math.abs(x-middle)<Math.abs(best-middle)?x:best,breaks[0]??middle)
+ caption=[caption.slice(0,cut),caption.slice(cut)].map((part,row)=>{
+  const fit=part.trim().length>15?' textLength="172" lengthAdjust="spacingAndGlyphs"':''
+  return `<tspan x="100" y="${202+row*15}" font-size="14"${fit}>${part.trim()}</tspan>`
+ }).join('')
+}
 let c=colors[(i+s)%6]
 if(s>0){
  const baseball=s===5,ice=s===2,hoops=s===1,insert=s===4
@@ -935,7 +981,7 @@ function copyFields(host,{german=false,condition='',serial,limit,compact=false}=
  return id
 }
 // Framework-independent review tray. The host owns identity, receipts and persistence.
-function reviewTray({title, lookup, commit, german=false, scope=title}) {
+function reviewTray({title, lookup, commit, german=false, scope=title, incomplete=false}) {
  const t=(a,b)=>german?b:a
  const dialog=document.createElement('dialog')
  dialog.className='tray stackReview'
@@ -948,6 +994,14 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
  const get=s=>dialog.querySelector(s)
  get('small').textContent=title
  const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]')
+ if(incomplete){
+  const guide=document.createElement('div')
+  guide.className='partialGuide'
+  guide.id='tray-coverage'
+  guide.textContent=t('Partial catalog. Check each design. If yours differs, keep it pending.','Teilbestand. Prüfe jedes Motiv. Bei Abweichungen als ungeklärt speichern.')
+  lines.before(guide)
+  field.setAttribute('aria-describedby',guide.id)
+ }
  let entries=[],waiting=false
  function reset(){dialog.classList.remove('reviewing');entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
  reset()
@@ -956,7 +1010,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
  try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch{}
  function persist(){
   discard.hidden=!field.value
-  draft={numbers:field.value,rows:entries.map(({select,options,serial})=>({id:options[select.value]?.id,serial:serial.value}))}
+  draft={numbers:field.value,explicit:incomplete,rows:entries.map(({select,options,serial})=>({id:options[select.value]?.id,serial:serial.value}))}
   try{if(field.value)sessionStorage.setItem(key,JSON.stringify(draft));else sessionStorage.removeItem(key)}catch{note.textContent=t('Draft storage unavailable','Entwurf nicht gesichert')}
  }
  function forget(){
@@ -1015,26 +1069,35 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
     }
     label.append(badge)
     select.required=true
-    if(options.length>1)select.add(new Option(t('Choose variant','Variante wählen'),''))
+    if(incomplete||options.length>1)select.add(new Option(t('Choose variant','Variante wählen'),''))
     options.forEach((v,j)=>select.add(new Option(v.label,String(j))))
-    label.append(select);lines.append(label)
+    // The native control owns interaction and accessibility. Its closed
+    // label is mirrored because native selects cannot wrap long identities.
+    const picker=document.createElement('span'),face=document.createElement('span')
+    picker.className='finishPicker'
+    face.setAttribute('aria-hidden','true')
+    picker.append(face,select)
+    label.append(picker);lines.append(label)
     const host=document.createElement('div');lines.append(host)
     const row={options,select}
-    const restore=draft.rows?.[i]
+    // A legacy single-match draft may have been selected by the browser.
+    const restore=incomplete&&!draft.explicit?undefined:draft.rows?.[i]
     const index=options.findIndex(v=>v.id===restore?.id)
     if(index>=0)select.value=String(index)
     function display(value){
+     face.textContent=select.selectedOptions[0].text
      const v=options[select.value]
      row.serial=copyFields(host,{german,compact:true,limit:v?.limit??0,serial:value})
+     row.serial.setAttribute('aria-label',row.serial.parentElement.textContent+' · '+badge.innerText.replace(/\s+/g,' '))
      row.serial.oninput=persist
     }
     display(index>=0?restore.serial:undefined)
     select.onchange=()=>{display();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
     return row
    })
-   note.textContent=t('Check each finish before saving.','Vor dem Speichern jede Variante prüfen.')
+   note.textContent=incomplete?t('Pending cards stay out of completion and require review.','Ungeklärte Karten zählen erst nach der Zuordnung.'):t('Check each finish before saving.','Vor dem Speichern jede Variante prüfen.')
    go.textContent=t('Save copies','Stapel speichern')+' · '+entries.length
-   const eligible=entries.filter(x=>x.options.length>1&&x.options.filter(v=>v.base).length===1)
+   const eligible=incomplete?[]:entries.filter(x=>x.options.length>1&&x.options.filter(v=>v.base).length===1)
    if(eligible.length){
     const fill=document.createElement('button')
     fill.type='button'
@@ -1446,10 +1509,12 @@ function copyEdit(i,j){
 }
 function quick(){
  reviewTray({
+  // Nightfall has a full position checklist but only sample finishes.
+  incomplete:db.s===4,
   title:catalog[db.s]+' · '+code(0)+'–'+code(total()-1),
   lookup:async n=>{
    const i=current().rows.findIndex((_,k)=>code(k)===n.toUpperCase())
-   return i>=0&&i<total()?variants.map((v,j)=>({id:code(i)+'-'+j,limit:j===1?75:0,base:j===0,label:v+' · '+player(i),i,j})):[]
+   return i>=0&&i<total()?variants.map((v,j)=>({id:code(i)+'-'+j,limit:j===1?75:0,base:j===0,label:(j===1?'Gold foil /75':v)+' · '+player(i),i,j})):[]
   },
   commit:async rows=>change(rows.length+' copies added',()=>{
    for(const {i,j,serial} of rows){if(serial)meta(i)[current().rows[i].length]={serial};current().rows[i].push(j);if(j===2)current().checked=false}
