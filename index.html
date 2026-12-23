@@ -97,6 +97,11 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
  .sheet.tray footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  .sheet.tray footer button{font-size:13px;padding:5px 2px;min-width:0}
 }
+.inspection .pageNav:not(:empty){display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:6px 0}
+.inspection .pageNav button{font-size:14px;padding:6px 10px}
+.inspection .pageNav button:last-child{background:none;color:#173c32;text-decoration:underline;margin-right:auto;order:-1}
+.inspection fieldset:has(+.pageNav:not(:empty)){margin-bottom:0;max-height:32dvh;overflow:auto}
+@media(max-width:380px){.inspection .pageNav button{padding:5px 7px;font-size:13px}}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -243,6 +248,30 @@ main>section:first-child{gap:0}
 .library .sortRow{display:flex;align-items:center;justify-content:space-between}.library #orderBy{width:auto;min-height:44px;margin:4px 0}
 .library .edition .gapLink:first-of-type,.library .set+.gapLink{margin-left:94px}
 @media(max-width:600px){.library .set+.gapLink{margin-left:73px}}
+#modal:has(.identity){border-radius:0;border-top:6px solid #b46a22;width:min(96vw,510px)}
+.identity{display:grid;grid-template-columns:32% 1fr;gap:16px;align-items:center;clear:none}
+.identity .detailArt{width:100%;margin:0;float:none}
+.identity p{font-size:14px;line-height:1.45;margin:0}
+.identity small{color:#834518}
+#modal .identity h2{margin:6px 0;line-height:1.05}
+#modal:has(.identity) h3{font:bold 13px monospace;text-transform:uppercase;letter-spacing:1px;margin:16px 0 6px;padding:0}
+.finishes button{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;border:0;border-radius:0;border-top:1px solid #aeb7a7;padding:11px 8px;min-height:48px}
+.finishes span{font-size:14px;color:#354f44}
+.finishes button:nth-child(2){border-left:4px solid #bc7c23;background:#f6eedb}
+.finishes button:last-child{border-bottom:1px solid #aeb7a7}
+.finishes button:hover{background:#e1ebdd}
+.scopeNote{font-size:14px;line-height:1.4;color:#76441b}
+#score .stats{flex-wrap:wrap}
+@media(max-width:480px){
+ #modal:has(.identity){padding:14px}
+ #modal .identity h2{font-size:24px}
+ .identity{gap:10px;grid-template-columns:36% 1fr}
+ #modal:has(.identity) .close{margin-left:4px}
+ .finishes button{padding:9px 4px;font-size:14px}
+ .finishes span{font-size:13px}
+ #score .stats:has(button:nth-child(3)){display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:2px 6px}
+ #score .stats:has(button:nth-child(3)) button{font-size:13px;border-bottom:1px solid #c2c9bc}
+}
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
 <main><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
@@ -361,11 +390,11 @@ const pendingCount=rows.flat().filter(v=>v===2).length
 score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
-let term=q.value.trim().toLowerCase().replace(/^#0*/,'')
+let term=q.value.trim().toLowerCase().replace(/^#/,'')
 cards.innerHTML=rows.map((a,i)=>{
 let st=state(a),has=['Duplicates','Owned'].includes(st)
-if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?+term!==i+1:!(code(i)+' '+player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
-return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}, #${code(i)}, ${teams[i%6]}, ${st}" onclick="detail(${i})">${list?'<small>#'+code(i).padStart(2,'0')+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
+if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?term!==code(i):!(code(i)+' '+player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
+return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}, #${code(i)}, ${teams[i%6]}, ${st}" onclick="detail(${i})">${list?'<small>#'+code(i)+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
 }).join('')
 const count=cards.childElementCount
 reset.hidden=!!count
@@ -426,7 +455,7 @@ function choose(s){if(location.hash!==fragments[s])history.pushState(null,'',fra
 function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
 modal.addEventListener('close',()=>delete modal.dataset.origin)
-function detail(i){modal.dataset.origin=i;show(`<div class=detailArt>${art(i)}</div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="modal.close();reviewPending(${i},${j})">Identify</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
+function detail(i){modal.dataset.origin=i;show(`<div class=identity><div class=detailArt>${art(i)}</div><div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p></div></div><h3>Add a copy</h3><div class=finishes>${variants.map((v,j)=>`<button onclick="add(${i},${j})"><b>+ ${v}</b><span>${['Matte · unnumbered','Metallic border · /75','Unsure · review later'][j]}</span></button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].includes(2)?'<p class=scopeNote>Demo pending copies stay in this slot. Checklist correction with history is available in the private app.</p>':'')+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="modal.close();reviewPending(${i},${j})">Identify</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition,m?.description].filter(Boolean).join(' · ')})}
 function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;const notes=meta(i);delete notes[j]
 if(v<0)for(let k=j+1;k<current().rows[i].length;k++){notes[k-1]=notes[k];delete notes[k]}
 current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
@@ -621,16 +650,19 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    input.placeholder=t('Exact code','Exakt')
    ok.textContent=finder?t('Add this copy','Exemplar hinzufügen'):t('Confirm identity','Zuordnung speichern')
   }
+  const nav=document.createElement('div')
+  nav.className='pageNav'
+  choices.after(nav)
   let selected
   function reset(){
    if(finder)$('.source').hidden=false
-   epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
+   nav.replaceChildren();epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
    $('.details').replaceChildren();note.textContent='';ok.disabled=true
   }
   reset()
   input.oninput=reset
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}}
-  async function search(){
+  async function search(offset=0,snapshot){
    reset()
    const token=epoch,n=input.value.trim().replace(/^#/,'').toUpperCase()
    const clues={player:player?.value.trim()||'',team:team?.value.trim()||''}
@@ -638,9 +670,15 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    if(!cross&&!n){note.textContent=t('Enter the printed number.','Nummer eingeben.');return}
    note.textContent=t('Searching…','Suche …')
    try{
-    const candidates=await lookup(item,n,clues)
+    const result=await lookup(item,n,clues,offset,snapshot)
+    const local=Array.isArray(result)
+    const candidates=local?result.slice(offset,offset+12):result.items
+    const total=local?result.length:result.total
+    const more=local?offset+candidates.length<total:result.has_more
     if(token!==epoch||!d.open)return
     note.textContent=candidates.length?'':cross?t('No matches. Check the code or remove a filter.','Kein Treffer. Nummer oder Filter prüfen.'):t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
+    if(!candidates.length&&total)throw Error()
+    if(!candidates.length&&result.partial)note.textContent+=t(' Some releases have partial coverage.',' Einige Ausgaben sind nur teilweise erfasst.')
     if(!candidates.length){
      if(!finder||!pending)return
      const hand=document.createElement('button')
@@ -696,8 +734,22 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
     const legend=document.createElement('legend')
     legend.textContent=t('Match the finish','Variante wählen')
     choices.append(legend)
-    if(cross)legend.textContent=candidates.length>40?t('First 40 · refine your search','Erste 40 · Suche eingrenzen'):candidates.length+t(' variants · choose one',' Varianten · bitte wählen')
-    for(const candidate of candidates.slice(0,40)){
+    if(cross||more||offset)legend.textContent=(offset+1)+'–'+(offset+candidates.length)+' / '+total+t(' variants',' Varianten')
+    if(more||offset){
+     const link=(name,next)=>{
+      const button=document.createElement('button')
+      button.type='button';button.textContent=name
+      button.onclick=()=>search(next,result.snapshot)
+      nav.append(button)
+     }
+     if(offset)link(t('Previous','Zurück'),Math.max(0,offset-12))
+     if(more)link(t('Next','Weiter'),offset+candidates.length)
+     const refine=document.createElement('button')
+     refine.type='button';refine.textContent=t('Refine','Eingrenzen')
+     refine.onclick=()=>input.focus()
+     nav.append(refine)
+    }
+    for(const candidate of candidates){
      const row=document.createElement('label'),radio=document.createElement('input')
      radio.type='radio';radio.name='candidate';radio.required=true
      row.append(radio)
@@ -729,10 +781,10 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
       }
      }
     }
-    choices.querySelector('input').focus()
-   }catch{if(token===epoch)note.textContent=t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.')}
+    choices.scrollTop=0;choices.querySelector('input').focus()
+   }catch(err){if(token===epoch)note.textContent=err?.status===409?t('Catalog changed. Reopen and search again.','Katalog geändert. Neu laden und erneut suchen.'):t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.')}
   }
-  find.onclick=search
+  find.onclick=()=>search()
   if(item.number)search();else input.focus()
   form.onsubmit=async e=>{
    e.preventDefault()
@@ -825,7 +877,7 @@ function quick(){
  reviewTray({
   title:catalog[db.s]+' · '+code(0)+'–'+code(total()-1),
   lookup:async n=>{
-   const i=db.s===4?current().rows.findIndex((_,k)=>code(k)===n.toUpperCase()):/^\d{1,3}$/.test(n)?Number(n)-1:-1
+   const i=current().rows.findIndex((_,k)=>code(k)===n.toUpperCase())
    return i>=0&&i<total()?variants.map((v,j)=>({id:code(i)+'-'+j,limit:j===1?75:0,base:j===0,label:v+' · '+player(i),i,j})):[]
   },
   commit:async rows=>change(rows.length+' copies added',()=>{
@@ -920,5 +972,26 @@ window.addEventListener('hashchange',()=>{
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
  choose(next)
 })
+// Native pixel restoration drifts on long checklists as deferred cards acquire their actual height.
+const bookmarkKey=()=>viewKey()+':bookmark'
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+window.addEventListener('pagehide',()=>{
+ const card=Array.from(cards.children).find(el=>el.getBoundingClientRect().bottom>0)
+ try{
+  if(card&&scrollY>0)sessionStorage.setItem(bookmarkKey(),JSON.stringify({pos:card.dataset.pos,top:card.getBoundingClientRect().top}))
+  else sessionStorage.removeItem(bookmarkKey())
+ }catch{}
+})
 restore();draw()
+if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+ try{
+  const mark=JSON.parse(sessionStorage.getItem(bookmarkKey()))
+  const card=mark&&Array.from(cards.children).find(el=>el.dataset.pos===mark.pos)
+  if(card){
+   const align=()=>{if(card.isConnected)scrollBy(0,card.getBoundingClientRect().top-mark.top)}
+   align()
+   window.addEventListener('pageshow',()=>requestAnimationFrame(()=>requestAnimationFrame(align)),{once:true})
+  }
+ }catch{}
+}
 </script></html>
