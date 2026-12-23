@@ -150,8 +150,6 @@ main>section:first-child{gap:0}
 .library .back{padding:0;border:0;text-decoration:underline}
 .library .query{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:8px;border-block:1px solid #99a99e;padding:16px 0;margin:10px 0}
 .library .query>*{min-width:0;width:100%;font-size:16px}
-.library .recent{display:flex;flex-wrap:wrap;gap:6px}
-.library .recent button{background:#15372d;color:#fff9dd}
 .library .shelf{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
 .library .set{padding:12px 8px;margin:0;gap:14px;border:0;border-top:1px solid #9aa99e;border-radius:0}
 .library .set>span{flex:1;min-width:0;font-size:14px}
@@ -170,8 +168,13 @@ main>section:first-child{gap:0}
  .library .shelf{grid-template-columns:1fr}
  .library .set svg{width:65px}
  .library .set b{font-size:20px}
- .library .recent button{font-size:14px}
 }
+.library .gapLink{background:none;border:0;color:#81421d;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.library .edition{padding-bottom:6px}
+.library .edition .set{padding-bottom:4px;width:100%}
+.library .sortRow{display:flex;align-items:center;justify-content:space-between}.library #orderBy{width:auto;min-height:44px;margin:4px 0}
+.library .edition .gapLink:first-of-type,.library .set+.gapLink{margin-left:94px}
+@media(max-width:600px){.library .set+.gapLink{margin-left:73px}}
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
 <main><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
@@ -225,6 +228,7 @@ function readBinder(){
   const d=JSON.parse(localStorage.fieldbook1||'null')
   if(!d)return null
   if(!Number.isInteger(d.s)||!d.sets[d.s]||![3,5].includes(d.sets.length)||!d.sets.every((set,s)=>set.rows.length===sizes[s]&&set.rows.every(row=>Array.isArray(row)&&row.every(v=>[0,1,2].includes(v)))))throw Error()
+  for(const set of d.sets)if(set.rows.some(a=>a.includes(2)))set.checked=false
   return d
  }catch{unavailable();return null}
 }
@@ -292,34 +296,52 @@ if(prior){
 }
 function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Fieldbook');if(!modal.open)modal.showModal()}
 const fragments=['sample-coastal','sample-hoops','sample-ice','sample-meridian','sample-meridian'].map((key,i)=>checklistHash(key,i===4?'Nightfall':'Base'))
+window.addEventListener('storage',e=>{
+ if(!usable||e.key!=='fieldbook1')return
+ const latest=readBinder()
+ if(!latest||latest.sets.length!==sizes.length)return
+ const showing=modal.open&&modal.classList.contains('library')
+ db.sets=latest.sets
+ toast.innerHTML=''
+ draw()
+ if(showing)modal.querySelector('.query input').oninput()
+})
 function sets(){
  modal.classList.add('library')
  show(`<small>Fieldbook / Fictional catalog</small><h2>Collection library</h2>
- <button class="back" onclick="modal.close()">← Return to ${catalog[db.s]}</button>
+ <button class="back" onclick="modal.close()">← Continue ${catalog[db.s]}</button>
+
  <section class="query"><input type="search" placeholder="Search releases or sports" aria-label="Search releases">
  ${[sports,years,groups].map((items,i)=>`<select aria-label="${['Sport','Year','Group'][i]}"><option value="">All ${['sports','years','groups'][i]}</option>${[...new Set(items)].map(item=>'<option>'+item+'</option>').join('')}</select>`).join('')}</section>
+ <div class=sortRow><small>Order by</small><select aria-label="Sort checklists" id="orderBy"><option value="recent">Recent</option><option value="completion">Completion</option></select></div>
  <div id="shelf"></div>`)
  const controls=[...modal.querySelectorAll('.query input,.query select')]
  function render(){
   const [q,sport,year,group]=controls.map(x=>x.value.trim())
   const matches=catalog.map((_,i)=>i).filter(i=>matchRelease({name:catalog[i],sport:sports[i],season:years[i],group:groups[i],maker:'Fieldbook Studio'},q,sport,year,group))
-  const filtered=!!(q||sport||year||group)
-  const recent=[db.s,...(db.recent||[]).filter(i=>matches.includes(i)&&i!==db.s)].slice(0,3)
+  const recent=[db.s,...(db.recent||[]).filter(i=>matches.includes(i)&&i!==db.s)]
   const count=i=>db.sets[i].rows.filter(a=>a.some(v=>v!==2)).length
-  const resume=matches.filter(i=>count(i)>0&&count(i)<sizes[i])
-  const line=i=>`<button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${db.sets[i].checked?'Verified':count(i)?'In progress':'Start'}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>`
+  const rank=i=>recent.includes(i)?recent.indexOf(i):sizes.length
+  matches.sort((a,b)=>(orderBy.value==='completion'?count(b)/sizes[b]-count(a)/sizes[a]:0)||rank(a)-rank(b))
+  const line=i=>{
+   const set=db.sets[i],left=set.rows.filter(a=>!a.length).length
+   const pending=set.rows.filter(a=>a.includes(2)).length
+   return `<div class=edition><button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${count(i)===sizes[i]?'Complete':set.checked?'Verified':count(i)?'In progress':'Start'}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>
+    ${left?`<button class=gapLink onclick="choose(${i});byStatus(current().checked?4:3)">${left} ${set.checked?'missing':'unchecked'} →</button>`:''}
+    ${pending?`<button class=gapLink onclick="choose(${i});byStatus(5)">${pending} pending →</button>`:''}</div>`
+  }
   const shelf=modal.querySelector('#shelf')
-  shelf.innerHTML=(!filtered?`<h3>Recent & in progress</h3><div class="recent">${[...new Set([...recent,...resume])].map(i=>`<button onclick="choose(${i})">${catalog[i]} · ${count(i)}/${sizes[i]}</button>`).join('')}</div>`:'')+
-    `<h3 aria-live="polite">${matches.length} checklists</h3><div class="shelf">${matches.map(line).join('')}</div>`+
+  shelf.innerHTML=`<h3 aria-live="polite">${matches.length} checklists</h3><div class="shelf">${matches.map(line).join('')}</div>`+
     (matches.length?'':'<p>No releases match these filters.</p><button id="clearLibrary">Clear filters</button>')
   if(!matches.length)shelf.querySelector('button').onclick=()=>{controls.forEach(el=>el.value='');render();controls[0].focus()}
  }
+ orderBy.onchange=render
  controls.forEach(el=>el.oninput=render)
  render()
  modal.scrollTop=0
 }
 modal.addEventListener('close',()=>modal.classList.remove('library'))
-function choose(s){if(location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,3);db.s=s;restore();save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
+function choose(s){if(location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
 function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
 modal.addEventListener('close',()=>delete modal.dataset.origin)
@@ -485,7 +507,12 @@ function quick(){
   })
  })
 }
-function verify(){show('<h2>Checked all '+total()+' positions?</h2><p>Confirm you reviewed '+catalog[db.s]+'. Only this checklist counts. Parallel copies share one position. Empty slots will be marked missing. Pending copies stay unresolved.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
+function verify(){
+ if(current().rows.some(a=>a.includes(2))){
+  show('<h2>Resolve pending cards first</h2><p>Identify or remove each pending copy before confirming this checklist.</p><button onclick="modal.close();byStatus(5)">Review pending cards</button>')
+  return
+ }
+ show('<h2>Checked all '+total()+' positions?</h2><p>Confirm you reviewed '+catalog[db.s]+'. Only this checklist counts. Parallel copies share one position. Empty slots will be marked missing.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
 function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Number,Player,Status,Base,Gold,Pending\n'+current().rows.map((r,i)=>[code(i),player(i),state(r),...variants.map((_,j)=>r.filter(v=>v===j).length)].join(',')).join('\n')]));a.download=catalog[db.s]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const linked=fragments.indexOf(location.hash)
 if(linked>=0){db.s=linked;save()}
