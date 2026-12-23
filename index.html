@@ -2,26 +2,52 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#152e28;font:16px Arial,sans-serif}header{background:#12342c;color:ivory}nav,main{width:min(1140px,92%);margin:auto}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:74px}strong{font:bold italic 31px Georgia;letter-spacing:-2px;margin-right:auto}strong:before{content:'◩ ';color:#ffc15a}small,label{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid #acb6ab;padding:10px 14px;border-radius:5px;min-height:44px}button,select{cursor:pointer}button:hover{box-shadow:inset 0 0 0 2px #b5762d}button:active{transform:translateY(1px)}.on,.primary{background:#12342c;color:white;border-color:#12342c}.gold{background:#ffc15a;color:#132e27;border:none;font-weight:bold}main{padding:35px 0 100px}h1,h2{font:bold 52px/1 Georgia;letter-spacing:-2px;margin:10px 0}h2{font-size:34px}p{line-height:1.5;margin:8px 0 18px}#score{margin-left:auto;width:310px}progress{display:block;width:100%;accent-color:#157051;height:17px;margin:7px 0}.tools{margin:18px 0 12px;border-block:1px solid #b4bcb1;padding:14px 0;gap:6px}input{flex:1;min-width:150px;background:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:25px 20px}.art{display:block;width:100%;padding:5px;background:white;border:1px solid #d6d3c8;box-shadow:0 3px 5px #172d251c;border-radius:3px}.art:hover{transform:translateY(-3px)}svg{display:block;width:100%}.empty svg{filter:grayscale(.85);opacity:.87}.info{display:flex;align-items:center;justify-content:space-between;padding-top:7px;font-size:14px;font-weight:bold}.info button{font-size:23px;width:45px;padding:0}.line{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ccc;padding:5px 0}.line .art{width:auto;box-shadow:none;text-align:left;flex:1;background:none;border:none}.line .info{gap:12px;padding:0}.list{display:block}dialog{width:min(450px,95%);border:0;background:#fffdf5;color:inherit;padding:24px;border-radius:8px}dialog::backdrop{background:#071c19aa}.close{float:right}.set{display:flex;width:100%;text-align:left;align-items:center;gap:14px;margin:12px 0}.set svg{width:74px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#12342c;color:white;padding:10px 16px;width:max-content;max-width:95%;border-radius:6px}#toast:empty{display:none}#toast button{margin-left:14px}footer{margin-top:30px}#tip{border-left:4px solid #eb9e31;padding-left:12px}#tip button{min-height:32px;padding:4px 9px}
 @media(max-width:740px){nav{gap:6px;height:64px}nav small{display:none}strong{font-size:25px}nav button{font-size:14px;padding:8px}main{padding-top:20px}h1{font-size:38px}#score{width:100%}.grid:not(.list){grid-template-columns:1fr 1fr;gap:14px 10px}.tools{margin-top:10px;padding:8px 0}#tip{font-size:14px;margin:12px 0}#result{margin:6px 0 12px}.tools input{flex-basis:100%}.tools select{flex:1;min-width:0}.tools button,.tools select{font-size:14px;padding:6px}.info{font-size:13px}.line{font-size:13px}}
+/* tray css */
+dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7c27;padding:0;width:min(95vw,510px);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.tray::backdrop {background:#071c19aa}
+.tray form {background:none;padding:18px;margin:0;border:0}
+.tray .cancel {float:right;min-width:44px;background:transparent;color:inherit;font-size:22px}
+.tray h2 {font:bold 32px/1.1 Georgia;letter-spacing:-1px;margin:8px 0 18px}
+.tray label,.tray small {font:bold 13px monospace;letter-spacing:.04em;text-transform:uppercase}
+.tray input,.tray select {display:block;width:100%;margin:6px 0;font:16px Arial;background:white;color:#12342c}
+.tray p {font:15px/1.45 Arial;margin:8px 0}
+.tray .lines label {display:block;padding:10px 0;border-top:1px solid #c8c9bc}
+.tray select:invalid {border:2px solid #ad5320}
+.tray output {display:block;font-weight:bold;padding:8px 0}
+.tray footer {position:sticky;bottom:0;margin:0;padding:8px 0;background:#fffdf5}
+.tray button[type=submit] {width:100%;font-weight:bold;color:#12342c;background:#ffc15a;border:0}
+.tray :focus-visible {outline:3px solid #ac5214;outline-offset:2px}
+/* end tray css */
+.detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
+#modal .row{clear:both}
+#modal h2{font-size:29px;letter-spacing:-1px}
+#modal h3{border-top:1px solid #b5bdaf;padding-top:12px}
+:focus-visible{outline:3px solid #ac5214;outline-offset:3px}
+@media(max-width:420px){.detailArt{width:86px}#modal{padding:16px}}
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
 <main><section class=row><div><small id=season></small><h1 id=titleSet></h1></div><div id=score></div></section>
 <p id=tip>Tap + for base. Open a card for variants. <button onclick="dismiss()">Got it</button></p>
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
 <div class=row style="justify-content:space-between;margin-bottom:10px"><span id=result></span><button style="border:none;text-decoration:underline;padding:4px;min-height:36px" onclick="copyList()">Copy visible list</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
-<dialog id=modal></dialog><div id=toast role=status></div>
+<dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
-const catalog=['Coastal League','Metro Hoops','North Ice'],sports=['Football','Basketball','Hockey'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],colors=['#17645b','#b43926','#265886','#642f41','#be592b','#25434c'],names='Elio Vega|Amir Costa|Theo Park|Nico Reyes|Jon Bell|Milo Silva|Alex Fox|Jonas West|Kai Cruz|Levi Snow|Arlo King|Pax Yu|Ren Moss|Luca Dean|Max Lane|Rui Cole|Sam Hill|Jan Hunt|Taj Wolf|Cole Gray|Kian Hall|Felix Bay|Ray Wood|Omar Ruiz'.split('|'),variants=['Base','Gold foil','Pending']
+/* shared artwork */
+const colors=['#17645b','#b43926','#265886','#642f41','#be592b','#25434c'];
+function jersey(i,s,n,caption,club){
+let c=colors[(i+s)%6]
+return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${c}"/><path d="M0 170L200 30V115L0 245Z" fill="#ffffff26"/><path d="M0 182L200 42M0 190L200 50" stroke="#ffe095" stroke-width="2"/><text x="12" y="22" font-size="12">FB / 0${s+1}</text><text x="188" y="22" text-anchor="end" font-size="16">#${String(n).padStart(2,'0')}</text>
+<g transform="rotate(${i%2?6:-6} 100 110)"><path d="M76 44Q100 74 124 44L151 53L${s===1?'146 94':'180 96L151 113L141 97'}L142 175H58L59 97L${s===1?'54 94':'49 113L20 96'}L49 53Z" stroke="#112923" stroke-width="3"/>${["","<path d='M69 56L69 144M131 56L131 144' stroke='#cf4941' stroke-width='6'/>","<path d='M70 55L70 146M87 66V146M104 68V146M121 60V146' stroke='#265886' opacity='.2' stroke-width='8'/>","<path d='M60 81L140 81' stroke='#642f41' stroke-width='16'/>","<path d='M61 129L138 65' stroke='#efaf51' stroke-width='16'/>","<path d='M61 88H140M61 136H140' stroke='#25434c' stroke-width='6'/>"][i%6]}<path d="M60 148H140M60 160H140M75 44Q100 79 125 44" fill="none" stroke="${c}" stroke-width="6"/><text fill="${c}" text-anchor="middle" x="100" y="132" font-size="${String(n).length>2?42:62}" letter-spacing="-4">${n}</text></g>
+<text text-anchor="middle" x="100" y="213" font-size="21" font-family="Georgia" font-style="italic">${caption}</text><text text-anchor="middle" x="100" y="235" letter-spacing="2" font-size="10">${club.toUpperCase()}</text></svg>`}
+/* end artwork */
+const catalog=['Coastal League','Metro Hoops','North Ice'],sports=['Football','Basketball','Hockey'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],names='Elio Vega|Amir Costa|Theo Park|Nico Reyes|Jon Bell|Milo Silva|Alex Fox|Jonas West|Kai Cruz|Levi Snow|Arlo King|Pax Yu|Ren Moss|Luca Dean|Max Lane|Rui Cole|Sam Hill|Jan Hunt|Taj Wolf|Cole Gray|Kian Hall|Felix Bay|Ray Wood|Omar Ruiz'.split('|'),variants=['Base','Gold foil','Pending']
 let db=JSON.parse(localStorage.fieldbook1||'null')||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:names.map((_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
 function current(){return db.sets[db.s]}
 function save(){try{localStorage.fieldbook1=JSON.stringify(db)}catch{alert("Storage unavailable. Changes are temporary.")}}
 function dismiss(){tip.hidden=true;localStorage.fieldtip=1}
 tip.hidden=!!localStorage.fieldtip
 function player(i){return names[(i+db.s*7)%24].split(' ')[0]+' '+names[(i+db.s*11)%24].split(' ')[1]}
-function art(i,s=db.s){
-let c=colors[(i+s)%6],n=i+1
-return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${c}"/><path d="M0 170L200 30V115L0 245Z" fill="#ffffff26"/><path d="M0 182L200 42M0 190L200 50" stroke="#ffe095" stroke-width="2"/><text x="12" y="22" font-size="12">FB / 0${s+1}</text><text x="188" y="22" text-anchor="end" font-size="16">#${String(n).padStart(2,'0')}</text>
-<g transform="rotate(${i%2?6:-6} 100 110)"><path d="M76 44Q100 74 124 44L151 53L${s===1?'146 94':'180 96L151 113L141 97'}L142 175H58L59 97L${s===1?'54 94':'49 113L20 96'}L49 53Z" stroke="#112923" stroke-width="3"/>${["","<path d='M69 56L69 144M131 56L131 144' stroke='#cf4941' stroke-width='6'/>","<path d='M70 55L70 146M87 66V146M104 68V146M121 60V146' stroke='#265886' opacity='.2' stroke-width='8'/>","<path d='M60 81L140 81' stroke='#642f41' stroke-width='16'/>","<path d='M61 129L138 65' stroke='#efaf51' stroke-width='16'/>","<path d='M61 88H140M61 136H140' stroke='#25434c' stroke-width='6'/>"][i%6]}<path d="M60 148H140M60 160H140M75 44Q100 79 125 44" fill="none" stroke="${c}" stroke-width="6"/><text fill="${c}" text-anchor="middle" x="100" y="132" font-size="62" letter-spacing="-4">${n}</text></g>
-<text text-anchor="middle" x="100" y="213" font-size="21" font-family="Georgia" font-style="italic">${s===db.s?player(i):catalog[s]}</text><text text-anchor="middle" x="100" y="235" letter-spacing="2" font-size="10">${teams[i%6].toUpperCase()}</text></svg>`}
+function art(i,s=db.s){return jersey(i,s,i+1,s===db.s?player(i):catalog[s],teams[i%6])}
 function state(a){let count=a.filter(x=>x!==2).length;return count>1?'Duplicates':count?'Owned':a.length?'Pending':current().checked?'Missing':'Unchecked'}
 function copyList(){
 let text=catalog[db.s]+" • "+f.value+"\n"+Array.from(cards.children,x=>x.querySelector(".art").getAttribute("aria-label").slice(8)).map(name=>"#"+(names.findIndex((_,i)=>player(i)===name)+1)+" "+name).join("\n")
@@ -48,9 +74,100 @@ function sets(){show('<h2>Find a set</h2><p>Fictional 2026 editions. Start fresh
 function choose(s){db.s=s;q.value='';f.selectedIndex=0;save();modal.close();toast.innerHTML='';draw();scrollTo(0,0)}
 function change(msg,fn){let prev=structuredClone(current());fn();save();draw();clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
-function detail(i){show(`<small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>Pending copies need identification and don’t count toward progress.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<p class=row>${variants[v]} ${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button onclick="edit(${i},${j},-1)">Remove</button></p>`).join('')||'None logged'))}
+function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} copies</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<p class=row>${variants[v]} ${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button onclick="edit(${i},${j},-1)">Remove</button></p>`).join('')||'None logged'))}
 function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
-function quick(){show('<h2>Quick add</h2><p>Enter numbers 1–24 separated by spaces or commas. Repeat numbers for doubles.</p><form><input required aria-label="Numbers" autofocus placeholder="3, 8, 8, 14"><p><select aria-label="Variant"><option>Base</option><option>Gold foil</option><option>Pending</option></select> <button class=gold>Add copies</button></p><output></output></form>');modal.querySelector('form').onsubmit=e=>{e.preventDefault();let [input,select]=e.target.elements,nums=input.value.trim().split(/[ ,]+/);if(nums.some(n=>!/^\d+$/.test(n)||+n<1||+n>24)){modal.querySelector('output').textContent='Use only numbers from 1 to 24.';return}change(nums.length+' copies added',()=>{nums.forEach(n=>current().rows[n-1].push(select.selectedIndex));if(select.selectedIndex===2)current().checked=false});modal.close()}}
+/* tray js */
+// Framework-independent review tray. The host owns identity, receipts and persistence.
+function reviewTray({title, lookup, commit, german=false}) {
+ const t=(a,b)=>german?b:a
+ const dialog=document.createElement('dialog')
+ dialog.className='tray'
+ dialog.setAttribute('aria-labelledby','tray-title')
+ dialog.innerHTML=`<form><button type="button" class="cancel" aria-label="${t('Close','Schließen')}">×</button>
+ <small></small><h2 id="tray-title">${t('Quick add','Stapel erfassen')}</h2>
+ <label>${t('Printed numbers','Gedruckte Nummern')}<input required maxlength="400" autocomplete="off" placeholder="3, 8, 8, 14"></label>
+ <p>${t('Repeat a number for doubles. Up to 50 copies per batch.','Nummern für mehrere Exemplare wiederholen. Bis zu 50 Karten.')}</p>
+ <div class="lines"></div><output aria-live="polite"></output><footer><button type="submit"></button></footer></form>`
+ const get=s=>dialog.querySelector(s)
+ get('small').textContent=title
+ const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]')
+ let entries=[],waiting=false
+ function reset(){entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
+ reset()
+ field.oninput=reset
+ get('.cancel').onclick=()=>dialog.close()
+ dialog.oncancel=e=>{if(waiting)e.preventDefault()}
+ dialog.onclose=()=>dialog.remove()
+ document.body.append(dialog)
+ dialog.showModal()
+ field.focus()
+ get('form').onsubmit=async e=>{
+  e.preventDefault()
+  if(waiting)return
+  const numbers=field.value.trim().split(/[\s,;]+/).map(x=>x.replace(/^#/,''))
+  if(numbers.length>50||numbers.some(n=>!/^\d{1,6}$/.test(n))){
+   note.textContent=t('Enter 1–50 printed numbers.','Bitte 1–50 Nummern eingeben.');return
+  }
+  waiting=true;go.disabled=true;field.readOnly=true;get('.cancel').disabled=true
+  try{
+   if(entries.length){
+    const selected=entries.map(({options,select})=>options[Number(select.value)])
+    if(entries.some(x=>x.select.value===''))return
+    lines.inert=true
+    await commit(selected)
+    dialog.close()
+    return
+   }
+   note.textContent=t('Checking…','Prüfe …')
+   const unique=[...new Set(numbers)],found=new Map()
+   for(let i=0;i<unique.length;i+=5)await Promise.all(unique.slice(i,i+5).map(async n=>found.set(n,await lookup(n))))
+   const missing=unique.filter(n=>!found.get(n).length)
+   if(missing.length){
+    note.textContent=t('No exact match. Correct or log separately as pending','Kein Treffer. Korrigieren oder einzeln als ungeklärt erfassen')+' · '+missing.join(', ')
+    return
+   }
+   entries=numbers.map((n,i)=>{
+    const options=found.get(n),label=document.createElement('label'),select=document.createElement('select')
+    label.textContent=(i+1)+' / #'+n
+    select.required=true
+    if(options.length>1)select.add(new Option(t('Choose variant','Variante wählen'),''))
+    options.forEach((v,j)=>select.add(new Option(v.label,String(j))))
+    label.append(select);lines.append(label)
+    return {options,select}
+   })
+   note.textContent=t('Check each finish before saving.','Vor dem Speichern jede Variante prüfen.')
+   go.textContent=t('Save copies','Stapel speichern')+' · '+entries.length
+   const eligible=entries.filter(x=>x.options.length>1&&x.options.filter(v=>v.base).length===1)
+   if(eligible.length){
+    const fill=document.createElement('button')
+    fill.type='button'
+    fill.textContent=t('Fill empty rows with Base','Leere Zeilen mit Base füllen')
+    fill.onclick=()=>{
+     for(const row of eligible)if(!row.select.value)row.select.value=String(row.options.findIndex(v=>v.base))
+     note.textContent=t('Unambiguous Base choices filled. Review before saving.','Eindeutige Base-Varianten ergänzt. Bitte prüfen.')
+    }
+    lines.prepend(fill)
+   }
+   const first=entries.find(x=>x.options.length>1)
+   if(first)first.select.focus()
+  }catch(err){
+   if(err.status===409){reset();note.textContent=t('Catalog changed. Review again.','Katalog geändert. Erneut prüfen.')}
+   else note.textContent=t('Unable to confirm. Retry this same batch.','Keine Bestätigung. Gleichen Stapel erneut versuchen.')
+  }finally{
+   lines.inert=false;waiting=false;field.readOnly=false;go.disabled=false;get('.cancel').disabled=false
+  }
+ }
+}
+/* end tray js */
+function quick(){
+ reviewTray({
+  title:catalog[db.s]+' · 01–24',
+  lookup:async n=>+n>=1&&+n<=24&&n.length<=2?variants.map((v,j)=>({base:j===0,label:v+' · '+player(+n-1),i:+n-1,j})):[],
+  commit:async rows=>change(rows.length+' copies added',()=>{
+   for(const {i,j} of rows){current().rows[i].push(j);if(j===2)current().checked=false}
+  })
+ })
+}
 function verify(){show('<h2>Checked all 24?</h2><p>Confirm you reviewed the entire set. Empty slots will be marked missing. Pending copies stay unresolved.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
 function csv(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Number,Player,Status,Base,Gold,Pending\n'+current().rows.map((r,i)=>[i+1,player(i),state(r),...variants.map((_,j)=>r.filter(v=>v===j).length)].join(',')).join('\n')]));a.download=catalog[db.s]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 draw()
