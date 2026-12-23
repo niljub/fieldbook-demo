@@ -59,6 +59,23 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 .inspection.tray fieldset label:has(:checked){box-shadow:inset -4px 0 #24593a}
 .inspection.tray .source{margin:10px 0}
 @media(max-width:400px){.inspection.tray form{padding:14px}.inspection.tray label{font-size:12px}}
+.inspection.finder{width:min(96vw,590px)}
+.inspection .clues{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.inspection .clues label{min-width:0;margin:0}
+.inspection .clues input{padding-inline:8px}
+.inspection.finder fieldset{max-height:36dvh;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid #acb6ab}
+.inspection.finder fieldset label{font-size:14px;padding:8px}
+.inspection.finder fieldset b,.inspection.finder fieldset em{display:block;font:700 12px/1.5 monospace;color:#4d6255}
+.inspection.finder fieldset em{color:#15372d}
+.inspection.finder fieldset .limited{color:#85491c}
+.inspection.finder .recap{font-weight:bold;border-left:4px solid #16513e;padding-left:9px}
+.inspection.finder fieldset input:focus-visible{outline-offset:1px}
+@media(max-width:420px){
+ .inspection.finder footer:has(.skip[hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .inspection.finder footer:has(.skip[hidden]) button{padding:5px 7px;font-size:14px}
+ .inspection.finder .recap{font-size:14px;line-height:1.3}
+ .inspection.finder .source{margin:6px 0;padding:6px 8px}
+}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -340,7 +357,7 @@ window.addEventListener('storage',e=>{
 function sets(){
  modal.classList.add('library')
  show(`<small>Fieldbook / Fictional catalog</small><h2>Collection library</h2>
- <button class="back" onclick="modal.close()">← Continue ${catalog[db.s]}</button>
+ <button class="back" onclick="modal.close()">← Continue ${catalog[db.s]}</button> <button onclick="modal.close();findCard()">Find a card</button>
 
  <section class="query"><input type="search" placeholder="Search releases or sports" aria-label="Search releases">
  ${[sports,years,groups].map((items,i)=>`<select aria-label="${['Sport','Year','Group'][i]}"><option value="">All ${['sports','years','groups'][i]}</option>${[...new Set(items)].map(item=>'<option>'+item+'</option>').join('')}</select>`).join('')}</section>
@@ -514,11 +531,11 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray inspection'
- d.setAttribute('aria-label',t('Pending review','Zuordnung prüfen'))
+ d.setAttribute('aria-label',finder?t('Find a card','Karte finden'):t('Pending review','Zuordnung prüfen'))
  document.body.append(d)
  let busy=false,epoch=0,changed=false
  d.oncancel=e=>{if(busy)e.preventDefault()}
@@ -527,8 +544,11 @@ function inspectPending({title,items,lookup,commit,finish,german=false}){
   const item=items[0]
   d.innerHTML='<form><small></small><h2></h2><p class="source"></p><p role="status"></p><section></section><p role="alert"></p><footer><button type="submit"></button><button type="button" class="skip"></button><button type="button" class="leave"></button></footer></form>'
   const $=s=>d.querySelector(s),form=$('form'),body=$('section'),ok=$('[type=submit]'),skip=$('.skip'),note=$('[role=alert]')
-  $('small').textContent=title
+  const cross=finder||item?.cross
+  d.classList.toggle('finder',!!cross)
+  $('small').textContent=cross?t('All releases · fictional','Alle Ausgaben · fiktiv'):title
   $('h2').textContent=item?t('Identify card','Karte zuordnen')+' · '+items.length+' '+t('left','offen'):t('Ready to verify','Bereit zur Prüfung')
+  if(finder)$('h2').textContent=t('Find a card','Karte finden')
   $('[role=status]').textContent=message
   $('.leave').textContent=t('Close','Schließen')
   $('.leave').onclick=()=>d.close()
@@ -550,8 +570,27 @@ function inspectPending({title,items,lookup,commit,finish,german=false}){
   find.textContent=t('Find','Suchen')
   if(item.number) $('.probe').hidden=true
   ok.textContent=t('Confirm variant','Zuordnung speichern')
+  let player,team
+  if(cross){
+   const fields=document.createElement('div')
+   fields.className='clues'
+   function clue(name){
+    const l=document.createElement('label'),x=document.createElement('input')
+    x.maxLength=64;x.autocomplete='off';l.textContent=name;l.append(x);fields.append(l)
+    x.oninput=reset
+    x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}}
+    return x
+   }
+   player=clue(t('Player','Spieler'));team=clue('Team')
+   $('.probe').before(fields)
+   fields.prepend(input.closest('label'));fields.append(find)
+   $('.probe').hidden=true
+   input.placeholder=t('Exact code','Exakt')
+   ok.textContent=finder?t('Add this copy','Exemplar hinzufügen'):t('Confirm identity','Zuordnung speichern')
+  }
   let selected
   function reset(){
+   if(finder)$('.source').hidden=false
    epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
    $('.details').replaceChildren();note.textContent='';ok.disabled=true
   }
@@ -560,22 +599,34 @@ function inspectPending({title,items,lookup,commit,finish,german=false}){
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}}
   async function search(){
    reset()
-   const token=epoch,n=input.value.trim().toUpperCase()
-   if(!n){note.textContent=t('Enter the printed number.','Nummer eingeben.');return}
+   const token=epoch,n=input.value.trim().replace(/^#/,'').toUpperCase()
+   const clues={player:player?.value.trim()||'',team:team?.value.trim()||''}
+   if(cross&&!n&&!clues.player&&!clues.team){note.textContent=t('Enter a code, player or team.','Nummer, Spieler oder Team eingeben.');return}
+   if(!cross&&!n){note.textContent=t('Enter the printed number.','Nummer eingeben.');return}
    note.textContent=t('Searching…','Suche …')
    try{
-    const candidates=await lookup(item,n)
+    const candidates=await lookup(item,n,clues)
     if(token!==epoch||!d.open)return
-    note.textContent=candidates.length?'':t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
+    note.textContent=candidates.length?'':cross?t('No matches. Check the code or remove a filter.','Kein Treffer. Nummer oder Filter prüfen.'):t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
     if(!candidates.length)return
+    if(finder)$('.source').hidden=true
     choices.hidden=false
     const legend=document.createElement('legend')
     legend.textContent=t('Match the finish','Variante wählen')
     choices.append(legend)
-    for(const candidate of candidates){
+    if(cross)legend.textContent=candidates.length>40?t('First 40 · refine your search','Erste 40 · Suche eingrenzen'):candidates.length+t(' variants · choose one',' Varianten · bitte wählen')
+    for(const candidate of candidates.slice(0,40)){
      const row=document.createElement('label'),radio=document.createElement('input')
      radio.type='radio';radio.name='candidate';radio.required=true
-     row.append(radio,document.createTextNode(candidate.label));choices.append(row)
+     row.append(radio)
+     if(candidate.release){
+      const info=document.createElement('span'),line=document.createElement('b'),finish=document.createElement('em')
+      line.textContent=candidate.release
+      finish.textContent=candidate.finish
+      finish.className=candidate.limit>0&&candidate.limit<2147483647?'limited':''
+      info.append(line,document.createTextNode(candidate.label),finish);row.append(info)
+     }else row.append(document.createTextNode(candidate.label))
+     choices.append(row)
      radio.onchange=()=>{
       const old=$('[name=serial]'),condition=$('[name=condition]')?.value??item.condition
       const serial=old?old.value:item.serial
@@ -588,6 +639,12 @@ function inspectPending({title,items,lookup,commit,finish,german=false}){
       }
       ok.disabled=false
       note.textContent=candidate.hint||''
+      if(cross){
+       const recap=document.createElement('p')
+       recap.className='recap'
+       recap.textContent=candidate.recap||[candidate.release,candidate.label,candidate.finish].join(' · ')
+       $('.details').prepend(recap)
+      }
      }
     }
     choices.querySelector('input').focus()
@@ -603,7 +660,9 @@ function inspectPending({title,items,lookup,commit,finish,german=false}){
    busy=true;form.inert=true
    try{
     const warning=await commit(item,selected,{condition,serial:serial?Number(serial):undefined})
-    changed=true;items.shift();render(warning||t('Copy saved.','Exemplar gespeichert.'))
+    changed=true;items.shift()
+    if(finder){d.close();return}
+    render(warning||t('Copy saved.','Exemplar gespeichert.'))
    }catch{
     changed=true
     note.textContent=t('Could not confirm. Close and reopen to check the latest copy.','Speichern nicht bestätigt. Schließen und aktuellen Stand prüfen.')
@@ -637,6 +696,31 @@ function quick(){
   commit:async rows=>change(rows.length+' copies added',()=>{
    for(const {i,j,serial} of rows){if(serial)meta(i)[current().rows[i].length]={serial};current().rows[i].push(j);if(j===2)current().checked=false}
   })
+ })
+}
+function findCard(){
+ const snapshot=usable?localStorage.fieldbook1:null
+ inspectPending({finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
+  lookup:async (_,n,{player,team})=>{
+   const results=[]
+   for(let s=0;s<sizes.length;s++)for(let i=0;i<sizes[s];i++){
+    const who=sampleIdentity(i,s)
+    if(n&&code(i,s)!==n||!who.player.toLowerCase().includes(player.toLowerCase())||!who.team.toLowerCase().includes(team.toLowerCase()))continue
+    for(const v of [0,1])results.push({i,s,v,recap:catalog[s]+' / '+groups[s]+' · #'+code(i,s)+' · '+variants[v],release:years[s]+' · '+sports[s]+' · '+catalog[s]+' / '+groups[s],
+     label:'#'+code(i,s)+' · '+who.player+' · '+who.team,finish:v?'Gold foil /75':'Base · matte',limit:v?75:0,
+     hint:db.sets[s].rows[i].includes(v)?'Already owned · adds another copy':''})
+   }
+   return results
+  },
+  commit:async (_,{s,i,v},details)=>{
+   if(usable&&snapshot!==localStorage.fieldbook1)throw Error()
+   choose(s)
+   const row=current().rows[i]
+   const repeat=details.serial&&row.some((x,k)=>x===v&&meta(i)[k]?.serial===details.serial)
+   q.value=code(i);f.selectedIndex=0
+   change('Added #'+code(i)+' · '+variants[v]+(repeat?' · serial already used':''),()=>{meta(i)[row.length]=details;row.push(v)})
+  },
+  finish:()=>titleSet.focus()
  })
 }
 function reviewPending(first=-1,copy=-1){
