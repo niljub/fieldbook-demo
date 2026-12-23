@@ -471,16 +471,17 @@ h1,h2,.tray h2,#score b em,.library .set b,dialog h2{font-family:Barlow,sans-ser
 .bookNav a{display:flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:inherit}
 .bookNav [aria-current]{color:#ffca72;text-decoration:underline;text-underline-offset:6px}
 @media(max-width:740px){.bookNav{gap:4px;justify-content:space-between;font-size:14px}}
+:root{--fb-ink:#103c32;--fb-paper:#f7f5ed;--fb-gold:#ffbd55;--fb-forest:#0c392f}
 [hidden]{display:none!important}
 body,button,input,select,textarea,small,label,dialog,.tray,.tray input,.tray select,.tray button,#score,.info b,.line,.stats button{font-family:Archivo,sans-serif!important}
-body{background:#f7f5ed;color:#103c32}
+body{background:var(--fb-paper);color:var(--fb-ink)}
 h1,h2,#titleSet,dialog h2,.brand,#hits b,#shelf b{font-family:Barlow,sans-serif!important;letter-spacing:-.018em;line-height:1;text-transform:uppercase}
 h1,#titleSet{font-size:clamp(38px,5vw,70px);margin:8px 0 26px}
 h2{font-size:32px;margin:0}
 h1:focus{outline:none}
 a{color:inherit;text-underline-offset:4px;font-weight:700}
 main{padding-bottom:44px}
-#mast{background:#0c392f;border-bottom:4px solid #ffbd55;color:#fffaf0}
+#mast{background:var(--fb-forest);border-bottom:4px solid var(--fb-gold);color:#fffaf0}
 #mast nav{height:auto;min-height:76px;gap:36px}
 #mast a{display:flex;align-items:center;gap:8px;text-decoration:none;min-height:44px}
 .brand{font-size:35px;transform:skew(-7deg);margin-right:24px}
@@ -494,12 +495,12 @@ main{padding-bottom:44px}
 .lead p,.profileGrid p{line-height:1.5;max-width:43ch;font-size:18px}
 .buttons,.strip,#downloads div{display:flex;align-items:center;gap:18px}
 .buttons{margin:26px 0 14px;flex-wrap:wrap}
-.cta,button.cta,#moreCards{background:#103c32;color:#fffdf4;font-weight:700;padding:15px 20px;display:inline-block;text-decoration:none;border:0;border-radius:3px}
+.cta,button.cta,#moreCards{background:var(--fb-ink);color:#fffdf4;font-weight:700;padding:15px 20px;display:inline-block;text-decoration:none;border:0;border-radius:3px}
 .cta:hover,button.cta:hover,#moreCards:hover{background:#ae3717;color:white}
 .caption{font-size:13px;color:#455f54;line-height:1.5}
 .cover{background:#13483b;aspect-ratio:1.12;position:relative;overflow:hidden;isolation:isolate}
-.cover:before{content:'';position:absolute;width:88%;aspect-ratio:1;left:6%;top:8%;border-radius:50%;background:#ffbd55;box-shadow:0 0 0 10px #13483b,0 0 0 12px #639380,0 0 0 32px #13483b,0 0 0 34px #639380}
-.cover small{position:absolute;bottom:0;background:#103c32;color:white;padding:10px;text-align:center;width:100%;font-size:11px}
+.cover:before{content:'';position:absolute;width:88%;aspect-ratio:1;left:6%;top:8%;border-radius:50%;background:var(--fb-gold);box-shadow:0 0 0 10px #13483b,0 0 0 12px #639380,0 0 0 32px #13483b,0 0 0 34px #639380}
+.cover small{position:absolute;bottom:0;background:var(--fb-ink);color:white;padding:10px;text-align:center;width:100%;font-size:11px}
 #fan svg{width:41%;position:absolute;top:15%;left:29%;transform:rotate(-6deg);box-shadow:0 12px 20px #10282066;border:5px solid #fff9e7}
 #fan svg:first-child{transform:translate(-44%,7%) rotate(-21deg)}
 #fan svg:nth-child(2){transform:translate(48%,6%) rotate(17deg)}
@@ -551,11 +552,11 @@ main{padding-bottom:44px}
 .lead h1{font-size:min(6.15vw,78px);line-height:.98}
 @media(max-width:740px){.lead h1{font-size:min(12.2vw,78px)}}
 #menuBtn{min-height:44px}
-#mast #menuBtn.current{border-color:#ffbd55;color:#ffbd55}
+#mast #menuBtn.current{border-color:var(--fb-gold);color:var(--fb-gold)}
 #mast a:focus-visible,main a:focus-visible{outline:3px solid #e5781d;outline-offset:3px}
 #binder .strip a{min-height:44px;display:flex;align-items:center}
 #hits a:focus-visible{scroll-margin:18px}
-#baseFoot{background:#0c392f;color:#fff9e9;margin:0;padding:30px 4%;border:0}
+#baseFoot{background:var(--fb-forest);color:#fff9e9;margin:0;padding:30px 4%;border:0}
 #baseFoot>*,.story{line-height:1.5}
 #baseFoot>*{max-width:1140px;margin:0 auto}
 #baseFoot div,.switcher,.chips,#resumeSet,#record,#overview,.proof>div>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -572,10 +573,10 @@ main{padding-bottom:44px}
 #practice,#archive{margin-top:16px}
 #practiceStatus{display:block;margin-top:8px}
 #book{padding-top:32px}
-#record,#resumeSet{background:#104638;color:#fffdf3;padding:26px;margin-bottom:28px;justify-content:space-between;border-left:7px solid #ffbd55}
+#record,#resumeSet{background:#104638;color:#fffdf3;padding:26px;margin-bottom:28px;justify-content:space-between;border-left:7px solid var(--fb-gold)}
 #record small,#resumeSet small{color:#ffca72}
 #record>div,#resumeSet>div{margin-right:auto;overflow-wrap:anywhere;min-width:0}
-#resumeSet .cta{background:#ffbd55;color:#103c32}
+#resumeSet .cta{background:var(--fb-gold);color:var(--fb-ink)}
 #overview{font-size:14px;gap:24px}
 #overview b{display:block;font:700 44px Barlow}
 #viewPref{display:block;width:100%;background:#fffdf7;font:400 16px Archivo;margin:8px 0 18px}
@@ -588,9 +589,9 @@ main{padding-bottom:44px}
 #editions a:hover{background:#ffedc6}
 .switcher{border-bottom:2px solid;gap:0}
 .switcher button,.chips button{border-radius:0;border:0;font-weight:700}
-.switcher [aria-pressed=true]{background:#103c32;color:white}
+.switcher [aria-pressed=true]{background:var(--fb-ink);color:white}
 .chips{margin:12px 0;gap:6px}
-.chips [aria-pressed=true]{background:#ffca72;color:#103c32}
+.chips [aria-pressed=true]{background:#ffca72;color:var(--fb-ink)}
 .facets label:nth-child(2){display:none}
 .facets{grid-template-columns:2fr 1fr 1.6fr}
 @media(max-width:740px){
@@ -627,6 +628,7 @@ main{padding-bottom:44px}
 #hits a{padding:12px 0}
 }
 @media(max-width:740px){.facets select{padding-inline:6px}#yearPick{font-size:16px}}
+@media(max-width:460px){#sportChips{display:grid;grid-template-columns:repeat(3,1fr);justify-items:stretch}#sportChips button{font-size:14px}}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -653,7 +655,7 @@ main{padding-bottom:44px}
 <div id="resumeSet"></div>
 <div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
 <div id="editions"></div></main>
-<main hidden id="directory"><small>Fictional releases / Card index</small><h1>Catalog</h1>
+<main hidden id="directory"><small>Fictional releases / Football (soccer) &amp; more</small><h1>Catalog</h1>
 <div class="switcher"><button id="byCard">Find cards</button><button id="bySet">Browse releases</button></div>
 <div class="chips" id="sportChips"></div><div class="facets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
 <label>Sport<select id="sportPick"></select></label><label>Year<select id="yearPick"></select></label><label>Checklist<select id="setPick"></select></label></div>
@@ -678,15 +680,15 @@ const colors=['#17645b','#b43926','#265886','#642f41','#be592b','#25434c'];
 function jersey(i,s,n,caption,club){
 let c=colors[(i+s)%6]
 if(s>0){
- const ice=s===2,hoops=s===1,insert=s===4
- const bg=ice?'#102f50':hoops?'#432338':insert?'#20243c':'#113f39'
- const ink=ice?'#a9eaf0':hoops?'#ff975c':insert?'#ffcf72':'#def29b'
+ const baseball=s===5,ice=s===2,hoops=s===1,insert=s===4
+ const bg=baseball?'#132f4b':ice?'#102f50':hoops?'#432338':insert?'#20243c':'#113f39'
+ const ink=baseball?'#ffcca1':ice?'#a9eaf0':hoops?'#ff975c':insert?'#ffcf72':'#def29b'
  const angle=i%5*8-16
- const ball=hoops?`<circle r="54" fill="#fa8535"/><path d="M-54 0H54M0 -54V54M-36 -40Q9 0 -36 40M36 -40Q-9 0 36 40" fill="none" stroke="#401c27" stroke-width="4"/>`:
+ const ball=baseball?`<circle r="54" fill="#fff5d9"/><g transform="rotate(-24)" fill="none" stroke="#b52f25"><path d="M-32 -43 Q8 0 -32 43 M32 -43 Q-8 0 32 43" stroke-width="1.5"/><path d="M-32 -43 Q8 0 -32 43 M32 -43 Q-8 0 32 43" stroke-width="10" stroke-dasharray="2 5"/></g>`:hoops?`<circle r="54" fill="#fa8535"/><path d="M-54 0H54M0 -54V54M-36 -40Q9 0 -36 40M36 -40Q-9 0 36 40" fill="none" stroke="#401c27" stroke-width="4"/>`:
  ice?`<path d="M-54 -18V18A54 22 0 0 0 54 18V-18" fill="#081728" stroke="#bbf1ff" stroke-width="3"/><ellipse cy="-18" rx="54" ry="22" fill="#305387" stroke="#bbf1ff" stroke-width="3"/><path d="M-50 12Q0 46 50 12" fill="none" stroke="#7ce2f3" stroke-width="5"/>`:
  `<circle r="53" fill="#fff3d0"/><path fill="#2f3638" d="M0 -23L22 -6L14 19H-14L-22 -6Z M-19 -49L0 -36L19 -49Z M-52 -10L-37 -1L-40 18L-52 10Z M52 -10L37 -1L40 18L52 10Z M-38 37L-15 35L-11 51Z M38 37L15 35L11 51Z"/><path d="M0 -23V-40M-22 -6L-39 0M22 -6L39 0M14 19L18 37M-14 19L-18 37" stroke="#2f3638" stroke-width="3"/>`
- const field=ice?'<path d="M0 140L200 46L200 92L0 177Z M0 184L200 104V111L0 196Z"/>':hoops?'<path d="M0 30H200L0 161Z M200 80V180H38Z"/>':'<path d="M0 30L100 92L200 30V114L100 178L0 114Z"/>'
- return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff5dd" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${bg}"/><g fill="${c}">${field}</g><text x="10" y="21" font-size="12" letter-spacing="2">${ice?'FROST':hoops?'COURT':insert?'NIGHTFALL':'CUP'}</text><text text-anchor="end" x="190" y="21" font-size="15">#${n}</text><g transform="translate(100 106) rotate(${angle})" stroke="${ink}" fill="none" stroke-width="2">${ice?'<path d="M-92 -21H-55M-110 -3H-65M-100 20H-67"/>':'<circle r="67"/><circle r="75" stroke-dasharray="2 7"/>'}</g><g transform="translate(100 106) rotate(${angle})">${ball}</g><path d="M10 185H190" stroke="${ink}" stroke-width="3"/><text x="100" y="212" text-anchor="middle" font-size="20" font-family="Georgia" font-style="italic">${caption}</text><text x="100" y="235" text-anchor="middle" letter-spacing="2" fill="${ink}" font-size="11">${club.toUpperCase()}</text></svg>`
+ const field=baseball?'<path d="M100 26L180 106L100 186L20 106Z" fill="#b34b36"/><path d="M22 28L100 106L178 28M25 181L100 106L175 181" stroke="#fbe6c5" stroke-width="3"/>':ice?'<path d="M0 140L200 46L200 92L0 177Z M0 184L200 104V111L0 196Z"/>':hoops?'<path d="M0 30H200L0 161Z M200 80V180H38Z"/>':'<path d="M0 30L100 92L200 30V114L100 178L0 114Z"/>'
+ return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff5dd" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${bg}"/><g fill="${c}">${field}</g><text x="10" y="21" font-size="12" letter-spacing="2">${baseball?'DIAMOND':ice?'FROST':hoops?'COURT':insert?'NIGHTFALL':'CUP'}</text><text text-anchor="end" x="190" y="21" font-size="15">#${n}</text><g transform="translate(100 106) rotate(${angle})" stroke="${ink}" fill="none" stroke-width="2">${ice?'<path d="M-92 -21H-55M-110 -3H-65M-100 20H-67"/>':'<circle r="67"/><circle r="75" stroke-dasharray="2 7"/>'}</g><g transform="translate(100 106) rotate(${angle})">${ball}</g><path d="M10 185H190" stroke="${ink}" stroke-width="3"/><text x="100" y="212" text-anchor="middle" font-size="20" font-family="Georgia" font-style="italic">${caption}</text><text x="100" y="235" text-anchor="middle" letter-spacing="2" fill="${ink}" font-size="11">${club.toUpperCase()}</text></svg>`
 }
 return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family="Arial" font-weight="bold"><rect width="200" height="252" fill="${c}"/><path d="M0 170L200 30V115L0 245Z" fill="#ffffff26"/><path d="M0 182L200 42M0 190L200 50" stroke="#ffe095" stroke-width="2"/><text x="12" y="22" font-size="12">FB / 0${s+1}</text><text x="188" y="22" text-anchor="end" font-size="16">#${String(n).padStart(2,'0')}</text>
 <g transform="rotate(${i%2?6:-6} 100 110)"><path d="M76 44Q100 74 124 44L151 53L${s===1?'146 94':'180 96L151 113L141 97'}L142 175H58L59 97L${s===1?'54 94':'49 113L20 96'}L49 53Z" stroke="#112923" stroke-width="3"/>${["","<path d='M69 56L69 144M131 56L131 144' stroke='#cf4941' stroke-width='6'/>","<path d='M70 55L70 146M87 66V146M104 68V146M121 60V146' stroke='#265886' opacity='.2' stroke-width='8'/>","<path d='M60 81L140 81' stroke='#642f41' stroke-width='16'/>","<path d='M61 129L138 65' stroke='#efaf51' stroke-width='16'/>","<path d='M61 88H140M61 136H140' stroke='#25434c' stroke-width='6'/>"][i%6]}<path d="M60 148H140M60 160H140M75 44Q100 79 125 44" fill="none" stroke="${c}" stroke-width="6"/><text fill="${c}" text-anchor="middle" x="100" y="132" font-size="${String(n).length>2?42:62}" letter-spacing="-4">${n}</text></g>
@@ -695,13 +697,13 @@ return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family
 // Both clients use the same catalog matching rules and stable public checklist fragments.
 function matchRelease(item,query,sport,season,group){
  return (!sport||item.sport===sport)&&(!season||String(item.season)===season)&&(!group||item.group===group)&&
- [item.name,item.sport,item.season,item.group,item.maker].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+ [item.name,item.sport,item.season,item.group,item.maker].join(' ').toLowerCase().includes(query.trim().toLowerCase().replace('soccer','football'))
 }
 function checklistHash(key,group){
  return '#'+encodeURIComponent(key)+'/'+encodeURIComponent(group)
 }
 function sampleArt(key,group){
- return key==='sample-meridian'&&group==='Nightfall'?4:['sample-coastal','sample-hoops','sample-ice','sample-meridian'].indexOf(key)
+ return key==='sample-diamond'?5:key==='sample-meridian'&&group==='Nightfall'?4:['sample-coastal','sample-hoops','sample-ice','sample-meridian'].indexOf(key)
 }
 
 function sampleIdentity(index,art){
@@ -710,14 +712,14 @@ function sampleIdentity(index,art){
  return {player,team:teams[index%6]}
 }
 /* end artwork */
-const catalog=['Coastal League','Metro Hoops','North Ice','Meridian Cup','Meridian Cup · Nightfall'],sizes=[24,24,24,216,12],years=[2026,2026,2025,2025,2025],groups=['Base','Base','Base','Base','Inserts'],sports=['Football','Basketball','Hockey','Football','Football'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],variants=['Base','Gold foil','Pending']
+const catalog=['Coastal League','Metro Hoops','North Ice','Meridian Cup','Meridian Cup · Nightfall','Diamond Circuit'],sizes=[24,24,24,216,12,24],years=[2026,2026,2025,2025,2025,2026],groups=['Base','Base','Base','Base','Inserts','Base'],sports=['Football','Basketball','Hockey','Football','Football','Baseball'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],variants=['Base','Gold foil','Pending']
 let usable=true
 function unavailable(){usable=false;storage.hidden=false;storage.textContent='Storage unavailable. Changes are temporary. Export the checklist before leaving.'}
 function readBinder(){
  try {
   const d=JSON.parse(localStorage.fieldbook1||'null')
   if(!d)return null
-  if(!Number.isInteger(d.s)||!d.sets[d.s]||![3,5].includes(d.sets.length)||!d.sets.every((set,s)=>set.rows.length===sizes[s]&&set.rows.every(row=>Array.isArray(row)&&row.every(v=>[0,1,2].includes(v)))))throw Error()
+  if(!Number.isInteger(d.s)||!d.sets[d.s]||![3,5,6].includes(d.sets.length)||!d.sets.every((set,s)=>set.rows.length===sizes[s]&&set.rows.every(row=>Array.isArray(row)&&row.every(v=>[0,1,2].includes(v)))))throw Error()
   for(const set of d.sets)if(set.rows.some(a=>a.includes(2)))set.checked=false
   return d
  }catch{unavailable();return null}
@@ -726,7 +728,7 @@ const existingBook=readBinder()
 let db=existingBook||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:Array.from({length:sizes[i]},(_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
 while(db.sets.length<sizes.length)db.sets.push({checked:false,rows:Array.from({length:sizes[db.sets.length]},()=>[])})
 const total=()=>sizes[db.s]
-const code=(i,s=db.s)=>s===4?'NF-'+String(i+1).padStart(2,'0'):String(i+1)
+const code=(i,s=db.s)=>s===5?'DC-'+String(i+1).padStart(2,'0'):s===4?'NF-'+String(i+1).padStart(2,'0'):String(i+1)
 function current(){return db.sets[db.s]}
 function meta(i){const set=current();set.notes??={};return set.notes[i]??={}}
 function save(){if(usable)try{localStorage.fieldbook1=JSON.stringify(db)}catch{unavailable()}}
@@ -799,7 +801,7 @@ if(prior){
 }
 }
 function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Fieldbook');if(!modal.open)modal.showModal()}
-const fragments=['sample-coastal','sample-hoops','sample-ice','sample-meridian','sample-meridian'].map((key,i)=>checklistHash(key,i===4?'Nightfall':'Base'))
+const fragments=['sample-coastal','sample-hoops','sample-ice','sample-meridian','sample-meridian','sample-diamond'].map((key,i)=>checklistHash(key,i===4?'Nightfall':'Base'))
 window.addEventListener('storage',e=>{
  if(!usable||e.key!=='fieldbook1')return
  const latest=readBinder()
@@ -1362,10 +1364,12 @@ function verify(){
  show('<h2>Checked all '+total()+' positions?</h2><p>Confirm you reviewed '+catalog[db.s]+'. Only this checklist counts. Parallel copies share one position. Empty slots will be marked missing.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
 function csv(s=db.s){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Number,Player,Status,Base,Gold,Pending\n'+db.sets[s].rows.map((r,i)=>[code(i,s),sampleIdentity(i,s).player,state(r,s),...variants.map((_,j)=>r.filter(v=>v===j).length)].join(',')).join('\n')]));a.download=catalog[s]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 /* shell js */
+const fieldRoutes=['#home','#collection','#catalog','#account']
+const brandPath='M7 3H44L39 11H14L10 41H1ZM17 14H37L32 22H24L23 26H30L25 33H22L21 41H12Z'
 const el=id=>document.getElementById(id)
 const artAt=(s,i)=>jersey(i,s,code(i,s),sampleIdentity(i,s).player,teams[i%6])
-el('fan').innerHTML=[2,1,0].map((s,j)=>artAt(s,[12,5,6][j])).join('')
-el('shelf').innerHTML=[0,1,2].map(s=>`<a href="${fragments[s]}">${artAt(s,4+s)}<span><small>${years[s]} / ${sports[s]}</small><b>${catalog[s]}</b>${sizes[s]} cards →</span></a>`).join('')
+el('fan').innerHTML=[2,5,0].map((s,j)=>artAt(s,[12,5,6][j])).join('')
+el('shelf').innerHTML=[0,5,1].map(s=>`<a href="${fragments[s]}">${artAt(s,4+s)}<span><small>${years[s]} / ${sports[s]}</small><b>${catalog[s]}</b>${sizes[s]} cards →</span></a>`).join('')
 const controls=[queryCard,sportPick,yearPick,setPick]
 for(const [node,items,label] of [[sportPick,sports,'sports'],[yearPick,years,'years'],[setPick,catalog,'checklists']]){
  node.add(new Option('All '+label,''))
@@ -1388,10 +1392,10 @@ function searchIndex(){
  const matches=[]
  catalog.forEach((name,s)=>{
  if((sportPick.value&&sportPick.value!==sports[s])||(yearPick.value&&yearPick.value!=years[s])||(setPick.value&&setPick.value!==name))return
- if(browse){if(name.toLowerCase().includes(term))matches.push(s);return}
+ if(browse){if((name+' '+sports[s]).toLowerCase().includes(term.replace('soccer','football')))matches.push(s);return}
  db.sets[s].rows.forEach((copies,i)=>{
  const {player,team}=sampleIdentity(i,s),n=code(i,s),exact=n.toLowerCase()===term
- if(term&&!exact&&!(player+' '+team+' '+name).toLowerCase().includes(term))return
+ if(term&&!exact&&!(player+' '+team+' '+name+' '+sports[s]).toLowerCase().includes(term.replace('soccer','football')))return
  matches.push({player,team,n,s,i,name,copies,exact})
  })})
  if(browse){
@@ -1440,7 +1444,7 @@ function route(){
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
 
  for(const node of [home,directory,profile,binder,book])node.hidden=node!==page
- const active=page===binder||page===book?'collection':page===directory?'catalog':page===profile?'account':'home'
+ const active=fieldRoutes[page===binder||page===book?1:page===directory?2:page===profile?3:0].slice(1)
 
  for(const link of mast.querySelectorAll('a:not(.brand)')){
  if(link.hash==='#'+active)link.setAttribute('aria-current','page')
