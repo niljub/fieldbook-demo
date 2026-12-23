@@ -29,6 +29,36 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 .copyFields input{display:block;width:100%;margin:5px 0}
 .tray .lines .copyFields label{border:0;padding:0 0 8px 12px;border-left:3px solid #cc7c27}
 .tray .discard:not([hidden]){margin-bottom:10px}
+.inspection.tray{max-height:96dvh;width:min(96vw,490px);border-radius:0}
+.inspection.tray form{display:block;padding:18px;overflow-wrap:anywhere;color:#14392f}
+.inspection.tray h2{font-size:clamp(24px,6vw,32px);margin:7px 0}
+.inspection .source{padding:10px 12px;background:#eee8d8;border-left:4px solid #96511b;font-weight:bold;white-space:pre-line}
+.inspection .probe:not([hidden]),.inspection .copyFields{display:flex;align-items:end;gap:8px}
+.inspection .probe label,.inspection .copyFields label{flex:1;min-width:0;margin:0}
+.inspection.tray input{box-sizing:border-box;margin:4px 0 0;min-height:44px}
+.inspection fieldset{padding:0;min-width:0;margin:14px 0;border:0}
+.inspection legend{font:700 13px monospace;color:#82421b;text-transform:uppercase;margin-bottom:5px}
+.inspection.tray fieldset label{display:flex;gap:10px;align-items:center;min-height:48px;font:600 15px/1.35 system-ui;letter-spacing:0;text-transform:none;border-top:1px solid #b2bdaf;padding:5px;cursor:pointer}
+.inspection.tray input[type=radio]{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:#174937}
+.inspection fieldset label:has(:checked){background:#e0ecde}
+.inspection.tray button{min-height:44px;font-size:15px;border:0;background:#15372d;color:white}
+.inspection.tray button:disabled{opacity:.55}
+.inspection.tray footer{display:flex;gap:4px;flex-wrap:wrap;position:static}
+.inspection.tray footer button[type=button]{background:none;color:#15372d;text-decoration:underline;flex:1}
+.inspection [role=alert]{color:#903d13;font-weight:600}
+.inspection p:empty{display:none}
+.inspection.tray input{min-width:0}
+.inspection.tray input[type=radio]{padding:0}
+.inspection.tray form>section{padding:0;border:0;background:none;margin:10px 0}
+.inspection.tray form>footer{margin:0;padding-bottom:0}
+.inspection.tray .probe label{margin:0}
+.inspection.tray .copyFields label{margin:0}
+.inspection.tray .copyFields input{padding-inline:8px}
+.inspection.tray .copyFields label:first-child:not([hidden]){flex:0 0 42%}
+.inspection.tray fieldset label{justify-content:flex-start;text-align:left}
+.inspection.tray fieldset label:has(:checked){box-shadow:inset -4px 0 #24593a}
+.inspection.tray .source{margin:10px 0}
+@media(max-width:400px){.inspection.tray form{padding:14px}.inspection.tray label{font-size:12px}}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -277,7 +307,8 @@ let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
 season.textContent=years[db.s]+' / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
 const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
-score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
+const pendingCount=rows.flat().filter(v=>v===2).length
+score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#0*/,'')
@@ -325,10 +356,10 @@ function sets(){
   matches.sort((a,b)=>(orderBy.value==='completion'?count(b)/sizes[b]-count(a)/sizes[a]:0)||rank(a)-rank(b))
   const line=i=>{
    const set=db.sets[i],left=set.rows.filter(a=>!a.length).length
-   const pending=set.rows.filter(a=>a.includes(2)).length
+   const pending=set.rows.flat().filter(x=>x===2).length
    return `<div class=edition><button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${count(i)===sizes[i]?'Complete':set.checked?'Verified':count(i)?'In progress':'Start'}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>
     ${left?`<button class=gapLink onclick="choose(${i});byStatus(current().checked?4:3)">${left} ${set.checked?'missing':'unchecked'} →</button>`:''}
-    ${pending?`<button class=gapLink onclick="choose(${i});byStatus(5)">${pending} pending →</button>`:''}</div>`
+    ${pending?`<button class=gapLink onclick="choose(${i});reviewPending()">${pending} pending →</button>`:''}</div>`
   }
   const shelf=modal.querySelector('#shelf')
   shelf.innerHTML=`<h3 aria-live="polite">${matches.length} checklists</h3><div class="shelf">${matches.map(line).join('')}</div>`+
@@ -345,7 +376,7 @@ function choose(s){if(location.hash!==fragments[s])history.pushState(null,'',fra
 function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
 modal.addEventListener('close',()=>delete modal.dataset.origin)
-function detail(i){modal.dataset.origin=i;show(`<div class=detailArt>${art(i)}</div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
+function detail(i){modal.dataset.origin=i;show(`<div class=detailArt>${art(i)}</div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="modal.close();reviewPending(${i},${j})">Identify</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition].filter(Boolean).join(' · ')})}
 function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;const notes=meta(i);delete notes[j]
 if(v<0)for(let k=j+1;k<current().rows[i].length;k++){notes[k-1]=notes[k];delete notes[k]}
 current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
@@ -481,6 +512,107 @@ function reviewTray({title, lookup, commit, german=false, scope=title}) {
   }
  }
 }
+
+// One copy at a time. A lookup never selects a candidate.
+function inspectPending({title,items,lookup,commit,finish,german=false}){
+ const t=(a,b)=>german?b:a
+ const d=document.createElement('dialog')
+ d.className='tray inspection'
+ d.setAttribute('aria-label',t('Pending review','Zuordnung prüfen'))
+ document.body.append(d)
+ let busy=false,epoch=0,changed=false
+ d.oncancel=e=>{if(busy)e.preventDefault()}
+ d.onclose=()=>{epoch++;d.remove();if(changed)finish(false)}
+ function render(message=''){
+  const item=items[0]
+  d.innerHTML='<form><small></small><h2></h2><p class="source"></p><p role="status"></p><section></section><p role="alert"></p><footer><button type="submit"></button><button type="button" class="skip"></button><button type="button" class="leave"></button></footer></form>'
+  const $=s=>d.querySelector(s),form=$('form'),body=$('section'),ok=$('[type=submit]'),skip=$('.skip'),note=$('[role=alert]')
+  $('small').textContent=title
+  $('h2').textContent=item?t('Identify card','Karte zuordnen')+' · '+items.length+' '+t('left','offen'):t('Ready to verify','Bereit zur Prüfung')
+  $('[role=status]').textContent=message
+  $('.leave').textContent=t('Close','Schließen')
+  $('.leave').onclick=()=>d.close()
+  skip.hidden=items.length<2
+  skip.textContent=t('Skip','Später')
+  skip.onclick=()=>{items.push(items.shift());render()}
+  d.scrollTop=0
+  if(!item){
+   ok.textContent=t('Review checklist','Zur Prüfung')
+   form.onsubmit=e=>{e.preventDefault();changed=false;d.close();finish(true)}
+   ok.focus();return
+  }
+  $('.source').textContent=item.source
+  body.innerHTML='<div class="probe"><label><span></span><input maxlength="64" autocomplete="off"></label><button type="button"></button></div><fieldset></fieldset><div class="details"></div>'
+  const input=$('.probe input'),find=$('.probe button'),choices=$('fieldset')
+  input.value=item.number||''
+  input.readOnly=!!item.number
+  $('.probe span').textContent=t('Printed number','Kartennummer')
+  find.textContent=t('Find','Suchen')
+  if(item.number) $('.probe').hidden=true
+  ok.textContent=t('Confirm variant','Zuordnung speichern')
+  let selected
+  function reset(){
+   epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
+   $('.details').replaceChildren();note.textContent='';ok.disabled=true
+  }
+  reset()
+  input.oninput=reset
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();find.click()}}
+  async function search(){
+   reset()
+   const token=epoch,n=input.value.trim().toUpperCase()
+   if(!n){note.textContent=t('Enter the printed number.','Nummer eingeben.');return}
+   note.textContent=t('Searching…','Suche …')
+   try{
+    const candidates=await lookup(item,n)
+    if(token!==epoch||!d.open)return
+    note.textContent=candidates.length?'':t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
+    if(!candidates.length)return
+    choices.hidden=false
+    const legend=document.createElement('legend')
+    legend.textContent=t('Match the finish','Variante wählen')
+    choices.append(legend)
+    for(const candidate of candidates){
+     const row=document.createElement('label'),radio=document.createElement('input')
+     radio.type='radio';radio.name='candidate';radio.required=true
+     row.append(radio,document.createTextNode(candidate.label));choices.append(row)
+     radio.onchange=()=>{
+      const old=$('[name=serial]'),condition=$('[name=condition]')?.value??item.condition
+      const serial=old?old.value:item.serial
+      selected=candidate
+      const field=copyFields($('.details'),{german,limit:candidate.limit,condition,serial})
+      if(!candidate.limit&&serial){
+       field.disabled=false;field.parentElement.hidden=false;field.value=serial
+       field.oninput=()=>field.setCustomValidity(field.value?t('Clear serial for Base.','Seriennummer für Base entfernen.'):'')
+       field.oninput()
+      }
+      ok.disabled=false
+      note.textContent=candidate.hint||''
+     }
+    }
+    choices.querySelector('input').focus()
+   }catch{if(token===epoch)note.textContent=t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.')}
+  }
+  find.onclick=search
+  if(item.number)search();else input.focus()
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(!selected||busy)return
+   const serial=$('[name=serial]').value,condition=$('[name=condition]').value
+   if(condition.length>64||/[\r\n\0]/.test(condition)){note.textContent=t('Use up to 64 characters.','Maximal 64 Zeichen.');return}
+   busy=true;form.inert=true
+   try{
+    const warning=await commit(item,selected,{condition,serial:serial?Number(serial):undefined})
+    changed=true;items.shift();render(warning||t('Copy saved.','Exemplar gespeichert.'))
+   }catch{
+    changed=true
+    note.textContent=t('Could not confirm. Close and reopen to check the latest copy.','Speichern nicht bestätigt. Schließen und aktuellen Stand prüfen.')
+    body.inert=true;ok.disabled=true;skip.disabled=true
+   }finally{busy=false;form.inert=false}
+  }
+ }
+ d.showModal();render()
+}
 /* end tray js */
 function copyEdit(i,j){
  const v=current().rows[i][j]
@@ -507,9 +639,33 @@ function quick(){
   })
  })
 }
+function reviewPending(first=-1,copy=-1){
+ const s=db.s,set=current()
+ const items=set.rows.flatMap((row,i)=>row.flatMap((v,j)=>v===2?[{
+   i,j,number:code(i),source:'#'+code(i)+' · '+player(i)+' · Copy '+(j+1)+' / '+row.length,
+   ...set.notes?.[i]?.[j]
+ }]:[]))
+ if(!items.length)return
+ const start=items.findIndex(x=>x.i===first&&x.j===copy)
+ if(start>0)items.unshift(...items.splice(start,1))
+ let snapshot=JSON.stringify(set)
+ inspectPending({title:catalog[s],items,
+  lookup:async ({i})=>[0,1].map(v=>({v,label:v?'Gold foil · numbered /75':'Base · matte, unnumbered',limit:v?75:0,
+   hint:set.rows[i].includes(v)?'Already owned · adds another copy':''})),
+  commit:async ({i,j},{v},details)=>{
+   if(s!==db.s||current()!==set||set.rows[i][j]!==2||snapshot!==JSON.stringify(set)||
+     (usable&&snapshot!==JSON.stringify(readBinder()?.sets[s])))throw Error()
+   const repeated=details.serial&&set.rows[i].some((x,k)=>x===v&&set.notes?.[i]?.[k]?.serial===details.serial)
+   change('Identified #'+code(i),()=>{set.rows[i][j]=v;meta(i)[j]=details;set.checked=false})
+   snapshot=JSON.stringify(set)
+   return repeated?'Saved · serial already in use':undefined
+  },
+  finish:ready=>{if(ready&&db.s===s){byStatus(0);verify()}}
+ })
+}
 function verify(){
  if(current().rows.some(a=>a.includes(2))){
-  show('<h2>Resolve pending cards first</h2><p>Identify or remove each pending copy before confirming this checklist.</p><button onclick="modal.close();byStatus(5)">Review pending cards</button>')
+  show('<h2>Resolve pending cards first</h2><p>Identify or remove each pending copy before confirming this checklist.</p><button onclick="modal.close();reviewPending()">Review pending cards</button>')
   return
  }
  show('<h2>Checked all '+total()+' positions?</h2><p>Confirm you reviewed '+catalog[db.s]+'. Only this checklist counts. Parallel copies share one position. Empty slots will be marked missing.</p><button class=primary onclick="change(\'Set verified\',()=>current().checked=true);modal.close()">Confirm review</button>')}
