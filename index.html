@@ -1,5 +1,12 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Fieldbook • Card binder</title>
 <style>
+#score button{border:none;padding:0 1px;min-height:36px;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#score button:hover{background:#ffe8af;box-shadow:none}
+#score{font-size:14px}
+#score b{font-size:17px}
+.set[aria-current=true]{background:#f4ecd9;border-left:5px solid #ae5928}
+@media(max-width:480px){#tip{margin-bottom:6px}#cards.list .line .art{font-size:14px}}
+
 *{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#152e28;font:16px Arial,sans-serif}header{background:#12342c;color:ivory}nav,main{width:min(1140px,92%);margin:auto}nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:74px}strong{font:bold italic 31px Georgia;letter-spacing:-2px;margin-right:auto}strong:before{content:'◩ ';color:#ffc15a}small,label{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}button,input,select{font:inherit;color:inherit;background:transparent;border:1px solid #acb6ab;padding:10px 14px;border-radius:5px;min-height:44px}button,select{cursor:pointer}button:hover{box-shadow:inset 0 0 0 2px #b5762d}button:active{transform:translateY(1px)}.on,.primary{background:#12342c;color:white;border-color:#12342c}.gold{background:#ffc15a;color:#132e27;border:none;font-weight:bold}main{padding:35px 0 100px}h1,h2{font:bold 52px/1 Georgia;letter-spacing:-2px;margin:10px 0}h2{font-size:34px}p{line-height:1.5;margin:8px 0 18px}#score{margin-left:auto;width:310px}progress{display:block;width:100%;accent-color:#157051;height:17px;margin:7px 0}.tools{margin:18px 0 12px;border-block:1px solid #b4bcb1;padding:14px 0;gap:6px}input{flex:1;min-width:150px;background:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:25px 20px}.art{display:block;width:100%;padding:5px;background:white;border:1px solid #d6d3c8;box-shadow:0 3px 5px #172d251c;border-radius:3px}.art:hover{transform:translateY(-3px)}svg{display:block;width:100%}.empty svg{filter:grayscale(.85);opacity:.87}.info{display:flex;align-items:center;justify-content:space-between;padding-top:7px;font-size:14px;font-weight:bold}.info button{font-size:23px;width:45px;padding:0}.line{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ccc;padding:5px 0}.line .art{width:auto;box-shadow:none;text-align:left;flex:1;background:none;border:none}.line .info{gap:12px;padding:0}.list{display:block}dialog{width:min(450px,95%);border:0;background:#fffdf5;color:inherit;padding:24px;border-radius:8px}dialog::backdrop{background:#071c19aa}.close{float:right}.set{display:flex;width:100%;text-align:left;align-items:center;gap:14px;margin:12px 0}.set svg{width:74px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#12342c;color:white;padding:10px 16px;width:max-content;max-width:95%;border-radius:6px}#toast:empty{display:none}#toast button{margin-left:14px}footer{margin-top:30px}#tip{border-left:4px solid #eb9e31;padding-left:12px}#tip button{min-height:32px;padding:4px 9px}
 @media(max-width:740px){nav{gap:6px;height:64px}nav small{display:none}strong{font-size:25px}nav button{font-size:14px;padding:8px}main{padding-top:20px}h1{font-size:38px}#score{width:100%}.grid:not(.list){grid-template-columns:1fr 1fr;gap:14px 10px}.tools{margin-top:10px;padding:8px 0}#tip{font-size:14px;margin:12px 0}#result{margin:6px 0 12px}.tools input{flex-basis:100%}.tools select{flex:1;min-width:0}.tools button,.tools select{font-size:14px;padding:6px}.info{font-size:13px}.line{font-size:13px}}
 /* tray css */
@@ -17,6 +24,11 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 .tray footer {position:sticky;bottom:0;margin:0;padding:8px 0;background:#fffdf5}
 .tray button[type=submit] {width:100%;font-weight:bold;color:#12342c;background:#ffc15a;border:0}
 .tray :focus-visible {outline:3px solid #ac5214;outline-offset:2px}
+.copyFields label[hidden]{display:none}
+.copyFields label:not([hidden]){display:block;margin:10px 0}
+.copyFields input{display:block;width:100%;margin:5px 0}
+.tray .lines .copyFields label{border:0;padding:0 0 8px 12px;border-left:3px solid #cc7c27}
+.tray .discard:not([hidden]){margin-bottom:10px}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -27,9 +39,9 @@ dialog.tray {color:#12342c;background:#fffdf5;border:0;border-top:6px solid #cc7
 </style>
 <header><nav><strong>Fieldbook</strong><small>Fictional demo</small><button onclick="sets()">All sets</button><button class=gold onclick="quick()">+ Quick add</button></nav></header>
 <main><section class=row><div><small id=season></small><h1 id=titleSet></h1></div><div id=score></div></section>
-<p id=tip>Tap + for base. Open a card for variants. <button onclick="dismiss()">Got it</button></p>
+<p id=tip>Tap + for Base, open a card to edit copies, or use Quick add for a stack. <button onclick="dismiss()">Got it</button></p>
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
-<div class=row style="justify-content:space-between;margin-bottom:10px"><span id=result></span><button style="border:none;text-decoration:underline;padding:4px;min-height:36px" onclick="copyList()">Copy visible list</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
+<div class=row style="justify-content:space-between;margin-bottom:10px"><span aria-live="polite" id=result></span><button style="border:none;text-decoration:underline;padding:4px;min-height:36px" onclick="copyList()">Copy visible list</button></div><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
 /* shared artwork */
@@ -43,12 +55,15 @@ return `<svg viewBox="0 0 200 252" aria-hidden="true" fill="#fff6da" font-family
 const catalog=['Coastal League','Metro Hoops','North Ice'],sports=['Football','Basketball','Hockey'],teams=['Bay City','Port Valea','Southbank','Kingsport','Red Bluff','Lake Orion'],names='Elio Vega|Amir Costa|Theo Park|Nico Reyes|Jon Bell|Milo Silva|Alex Fox|Jonas West|Kai Cruz|Levi Snow|Arlo King|Pax Yu|Ren Moss|Luca Dean|Max Lane|Rui Cole|Sam Hill|Jan Hunt|Taj Wolf|Cole Gray|Kian Hall|Felix Bay|Ray Wood|Omar Ruiz'.split('|'),variants=['Base','Gold foil','Pending']
 let db=JSON.parse(localStorage.fieldbook1||'null')||{s:0,sets:catalog.map((_,i)=>({checked:false,rows:names.map((_,j)=>i||![0,1,3,5,6,9,11,14,16].includes(j)?[]:j===1?[0,0]:[0])}))},list=false,timer
 function current(){return db.sets[db.s]}
+function meta(i){const set=current();set.notes??={};return set.notes[i]??={}}
 function save(){try{localStorage.fieldbook1=JSON.stringify(db)}catch{alert("Storage unavailable. Changes are temporary.")}}
 function dismiss(){tip.hidden=true;localStorage.fieldtip=1}
 tip.hidden=!!localStorage.fieldtip
 function player(i){return names[(i+db.s*7)%24].split(' ')[0]+' '+names[(i+db.s*11)%24].split(' ')[1]}
 function art(i,s=db.s){return jersey(i,s,i+1,s===db.s?player(i):catalog[s],teams[i%6])}
-function state(a){let count=a.filter(x=>x!==2).length;return count>1?'Duplicates':count?'Owned':a.length?'Pending':current().checked?'Missing':'Unchecked'}
+function extra(a){const known=a.filter(x=>x!==2);return known.length-new Set(known).size}
+function byStatus(index){f.selectedIndex=index;q.value='';draw();f.focus()}
+function state(a){let count=a.filter(x=>x!==2).length;return extra(a)>0?'Duplicates':count?'Owned':a.length?'Pending':current().checked?'Missing':'Unchecked'}
 function copyList(){
 let text=catalog[db.s]+" • "+f.value+"\n"+Array.from(cards.children,x=>x.querySelector(".art").getAttribute("aria-label").slice(8)).map(name=>"#"+(names.findIndex((_,i)=>player(i)===name)+1)+" "+name).join("\n")
 show('<h2>Checklist</h2><p>Copy the visible cards for your next trade.</p><textarea style="width:100%;height:220px" readonly></textarea><button class=primary onclick="copyText(this)">Copy list</button>')
@@ -56,10 +71,15 @@ modal.querySelector("textarea").value=text
 }
 async function copyText(btn){let area=modal.querySelector("textarea");area.select();try{await navigator.clipboard.writeText(area.value);btn.textContent="Copied"}catch{btn.textContent="Selected • copy manually"}}
 function draw(){
+const incomplete=!current().checked
+f.options[4].textContent=incomplete?'Missing · verify first':'Missing'
+f.options[4].disabled=incomplete && f.selectedIndex!==4
+
 let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
 season.textContent='2026 / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
-score.innerHTML=`<b>${owned} / 24 collected</b> · ${Math.round(owned/24*100)}%<progress max=24 value="${owned}"></progress>${rows.flat().length} copies · ${rows.filter(a=>state(a)==='Duplicates').length} doubles · ${checked?'Verified':'Unverified'}`
+const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
+score.innerHTML=`<b>${owned} / 24 collected</b> · ${Math.round(owned/24*100)}%<progress aria-label="Set completion" max=24 value="${owned}"></progress><button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button> · <button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button> · ${checked?'Verified':'Unverified'}`
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#0*/,'')
 cards.innerHTML=rows.map((a,i)=>{
@@ -67,18 +87,42 @@ let st=state(a),has=['Duplicates','Owned'].includes(st)
 if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?+term!==i+1:!(player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
 return `<article class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}" onclick="detail(${i})">${list?'#'+(i+1)+' · '+player(i):art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base" onclick="add(${i})">+</button></div></article>`
 }).join('')
-result.textContent=cards.childElementCount+' cards shown'+(!cards.childElementCount?' · Try another filter or search.':'')+(f.value==='Missing'&&!checked?' Verify your set first.':'')
+result.textContent=cards.childElementCount+(cards.childElementCount===1?' card shown':' cards shown')+(!cards.childElementCount?' · Clear search or choose All cards.':'')+(f.selectedIndex===4&&!checked?' Verify your set first.':'')
 }
 function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;if(!modal.open)modal.showModal()}
-function sets(){show('<h2>Find a set</h2><p>Fictional 2026 editions. Start fresh or explore the sample binder.</p>'+catalog.map((n,s)=>`<button class=set onclick="choose(${s})">${art(0,s)}<span><small>${sports[s]}</small><br><b>${n}</b><br>${db.sets[s].rows.filter(a=>a.some(x=>x!==2)).length} / 24 collected</span></button>`).join(''))}
+function sets(){show('<h2>Find a set</h2><p>Fictional 2026 editions. Start fresh or explore the sample binder.</p>'+catalog.map((n,s)=>`<button class=set aria-current="${s===db.s}" onclick="choose(${s})">${art(0,s)}<span><small>${sports[s]}</small><br><b>${n}</b><br>${db.sets[s].rows.filter(a=>a.some(x=>x!==2)).length} / 24 collected${s===db.s?" · Current":""}</span></button>`).join(''))}
 function choose(s){db.s=s;q.value='';f.selectedIndex=0;save();modal.close();toast.innerHTML='';draw();scrollTo(0,0)}
 function change(msg,fn){let prev=structuredClone(current());fn();save();draw();clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
-function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} copies</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<p class=row>${variants[v]} ${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button onclick="edit(${i},${j},-1)">Remove</button></p>`).join('')||'None logged'))}
-function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
+function detail(i){show(`<div class=detailArt>${art(i)}</div><small>#${i+1} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>2026 · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p><p style="clear:both">Base has a matte face. Gold foil has a metallic border and a run of 75. Choose Pending if unsure. It won’t count until identified.</p><div class=row>${variants.map((v,j)=>`<button onclick="add(${i},${j})">+ ${v}</button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].map((v,j)=>`<p class=row>${variants[v]} <button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button> ${v===2?`<button onclick="edit(${i},${j},0)">Base</button><button onclick="edit(${i},${j},1)">Gold</button>`:''}<button onclick="edit(${i},${j},-1)">Remove</button></p>`).join('')||'None logged'))}
+function edit(i,j,v){change('Updated '+player(i),()=>{current().checked=false;const notes=meta(i);delete notes[j]
+if(v<0)for(let k=j+1;k<current().rows[i].length;k++){notes[k-1]=notes[k];delete notes[k]}
+current().rows[i].splice(j,1,...(v<0?[]:[v]))});modal.close()}
 /* tray js */
+// Fixed labels only. Values from saved copies always go through input.value.
+function copyFields(host,{german=false,condition='',serial,limit,compact=false}={}){
+ const t=(a,b)=>german?b:a
+ const container=document.createElement('div')
+ container.className='copyFields'
+ const make=(text,name,type)=>{
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.textContent=text
+  input.type=type;input.name=name;label.append(input);container.append(label)
+  return input
+ }
+ const id=make(t('Serial','Seriennummer')+(limit&&limit!==2147483647?' / '+limit:''),'serial','number')
+ id.min='1';id.max=String(limit||2147483647);id.step='1';id.inputMode='numeric'
+ id.disabled=limit===0;id.parentElement.hidden=id.disabled
+ if(!id.disabled)id.value=serial??''
+ if(!compact){
+  const field=make(t('Condition','Zustand'),'condition','text')
+  field.maxLength=64;field.value=condition
+ }
+ host.replaceChildren(container)
+ return id
+}
 // Framework-independent review tray. The host owns identity, receipts and persistence.
-function reviewTray({title, lookup, commit, german=false}) {
+function reviewTray({title, lookup, commit, german=false, scope=title}) {
  const t=(a,b)=>german?b:a
  const dialog=document.createElement('dialog')
  dialog.className='tray'
@@ -87,14 +131,30 @@ function reviewTray({title, lookup, commit, german=false}) {
  <small></small><h2 id="tray-title">${t('Quick add','Stapel erfassen')}</h2>
  <label>${t('Printed numbers','Gedruckte Nummern')}<input required maxlength="400" autocomplete="off" placeholder="3, 8, 8, 14"></label>
  <p>${t('Repeat a number for doubles. Up to 50 copies per batch.','Nummern für mehrere Exemplare wiederholen. Bis zu 50 Karten.')}</p>
- <div class="lines"></div><output aria-live="polite"></output><footer><button type="submit"></button></footer></form>`
+ <button type="button" class="discard" hidden>${t("Discard draft","Entwurf verwerfen")}</button><div class="lines"></div><output aria-live="polite"></output><footer><button type="submit"></button></footer></form>`
  const get=s=>dialog.querySelector(s)
  get('small').textContent=title
  const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]')
  let entries=[],waiting=false
  function reset(){entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
  reset()
- field.oninput=reset
+ const key='fieldbook:batch:'+scope,discard=get('.discard')
+ let draft={}
+ try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch{}
+ function persist(){
+  discard.hidden=!field.value
+  draft={numbers:field.value,rows:entries.map(({select,options,serial})=>({id:options[select.value]?.id,serial:serial.value}))}
+  try{if(field.value)sessionStorage.setItem(key,JSON.stringify(draft));else sessionStorage.removeItem(key)}catch{note.textContent=t('Draft storage unavailable','Entwurf nicht gesichert')}
+ }
+ function forget(){
+  field.value='';reset();persist()
+ }
+ if(typeof draft.numbers==='string'&&draft.numbers){
+  field.value=draft.numbers;discard.hidden=false
+  note.textContent=t('Draft restored. Review before saving.','Entwurf geladen. Bitte prüfen.')
+ }
+ discard.onclick=()=>{forget();field.focus()}
+ field.oninput=()=>{reset();persist()}
  get('.cancel').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(waiting)e.preventDefault()}
  dialog.onclose=()=>dialog.remove()
@@ -108,13 +168,13 @@ function reviewTray({title, lookup, commit, german=false}) {
   if(numbers.length>50||numbers.some(n=>!/^\d{1,6}$/.test(n))){
    note.textContent=t('Enter 1–50 printed numbers.','Bitte 1–50 Nummern eingeben.');return
   }
-  waiting=true;go.disabled=true;field.readOnly=true;get('.cancel').disabled=true
+  waiting=true;discard.disabled=true;go.disabled=true;field.readOnly=true;get('.cancel').disabled=true
   try{
    if(entries.length){
-    const selected=entries.map(({options,select})=>options[Number(select.value)])
+    const selected=entries.map(({options,select,serial})=>({...options[select.value],serial:serial.value?Number(serial.value):undefined}))
     if(entries.some(x=>x.select.value===''))return
     lines.inert=true
-    await commit(selected)
+    await commit(selected);forget()
     dialog.close()
     return
    }
@@ -133,7 +193,19 @@ function reviewTray({title, lookup, commit, german=false}) {
     if(options.length>1)select.add(new Option(t('Choose variant','Variante wählen'),''))
     options.forEach((v,j)=>select.add(new Option(v.label,String(j))))
     label.append(select);lines.append(label)
-    return {options,select}
+    const host=document.createElement('div');lines.append(host)
+    const row={options,select}
+    const restore=draft.rows?.[i]
+    const index=options.findIndex(v=>v.id===restore?.id)
+    if(index>=0)select.value=String(index)
+    function display(value){
+     const v=options[select.value]
+     row.serial=copyFields(host,{german,compact:true,limit:v?.limit??0,serial:value})
+     row.serial.oninput=persist
+    }
+    display(index>=0?restore.serial:undefined)
+    select.onchange=()=>{display();persist()}
+    return row
    })
    note.textContent=t('Check each finish before saving.','Vor dem Speichern jede Variante prüfen.')
    go.textContent=t('Save copies','Stapel speichern')+' · '+entries.length
@@ -143,28 +215,41 @@ function reviewTray({title, lookup, commit, german=false}) {
     fill.type='button'
     fill.textContent=t('Fill empty rows with Base','Leere Zeilen mit Base füllen')
     fill.onclick=()=>{
-     for(const row of eligible)if(!row.select.value)row.select.value=String(row.options.findIndex(v=>v.base))
+     for(const row of eligible)if(!row.select.value){row.select.value=String(row.options.findIndex(v=>v.base));row.select.onchange()}
      note.textContent=t('Unambiguous Base choices filled. Review before saving.','Eindeutige Base-Varianten ergänzt. Bitte prüfen.')
     }
     lines.prepend(fill)
    }
-   const first=entries.find(x=>x.options.length>1)
+   persist();const first=entries.find(x=>x.select.value==='')
    if(first)first.select.focus()
   }catch(err){
-   if(err.status===409){reset();note.textContent=t('Catalog changed. Review again.','Katalog geändert. Erneut prüfen.')}
+   if(err.status===409){reset();persist();note.textContent=t('Catalog changed. Review again.','Katalog geändert. Erneut prüfen.')}
    else note.textContent=t('Unable to confirm. Retry this same batch.','Keine Bestätigung. Gleichen Stapel erneut versuchen.')
   }finally{
-   lines.inert=false;waiting=false;field.readOnly=false;go.disabled=false;get('.cancel').disabled=false
+   lines.inert=false;waiting=false;discard.disabled=false;field.readOnly=false;go.disabled=false;get('.cancel').disabled=false
   }
  }
 }
 /* end tray js */
+function copyEdit(i,j){
+ const v=current().rows[i][j]
+ show(`<small>${catalog[db.s]} / #${i+1}</small><h2>${player(i)}</h2><p>${variants[v]} · Copy ${j+1}</p><form><div id="fields"></div><button class="gold">Save copy</button></form>`)
+ copyFields(modal.querySelector('#fields'),{...meta(i)[j],limit:v===1?75:0})
+ const form=modal.querySelector('form')
+ form.querySelector('input:enabled').focus()
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const data=new FormData(form)
+  change('Copy updated',()=>{meta(i)[j]={condition:data.get('condition'),serial:data.get('serial')||undefined}})
+  modal.close()
+ }
+}
 function quick(){
  reviewTray({
   title:catalog[db.s]+' · 01–24',
-  lookup:async n=>+n>=1&&+n<=24&&n.length<=2?variants.map((v,j)=>({base:j===0,label:v+' · '+player(+n-1),i:+n-1,j})):[],
+  lookup:async n=>+n>=1&&+n<=24&&n.length<=2?variants.map((v,j)=>({id:n+'-'+j,limit:j===1?75:0,base:j===0,label:v+' · '+player(+n-1),i:+n-1,j})):[],
   commit:async rows=>change(rows.length+' copies added',()=>{
-   for(const {i,j} of rows){current().rows[i].push(j);if(j===2)current().checked=false}
+   for(const {i,j,serial} of rows){if(serial)meta(i)[current().rows[i].length]={serial};current().rows[i].push(j);if(j===2)current().checked=false}
   })
  })
 }
