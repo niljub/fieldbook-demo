@@ -204,6 +204,13 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 }
 .stackReview .nextChoice:disabled{opacity:.55}
 .inspection.tray .searchCoverage:not([hidden]){font-size:13px;line-height:1.35;color:#465e51;border-left:3px solid #cc7c27;padding:4px 8px;margin:9px 0}
+.inspection .finderScope{margin:8px 0;border-top:1px solid #b2bdaf;border-bottom:1px solid #b2bdaf}
+.inspection .finderScope[hidden]{display:none}
+.inspection .finderScope summary{min-height:44px;padding:10px 0;box-sizing:border-box;font:600 14px/1.45 Arial;color:#15372d;cursor:pointer;overflow-wrap:anywhere}
+.inspection .finderScope>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 10px}
+.inspection .finderScope label{min-width:0;margin:0}
+.inspection .finderScope select{width:100%;min-width:0;min-height:44px;margin:4px 0 0;padding:5px 8px;box-sizing:border-box}
+@media(max-width:440px){.inspection .finderScope>div{grid-template-columns:1fr;gap:5px}}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -1234,7 +1241,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[]}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray inspection'
@@ -1249,7 +1256,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   const $=s=>d.querySelector(s),form=$('form'),body=$('section'),ok=$('[type=submit]'),skip=$('.skip'),note=$('[role=alert]')
   const cross=finder||item?.cross
   d.classList.toggle('finder',!!cross)
-  $('small').textContent=cross?t('All releases · fictional','Alle Ausgaben · fiktiv'):title
+  $('small').textContent=cross?t('Catalog · fictional','Katalog · fiktiv'):title
   $('h2').textContent=item?t('Identify card','Karte zuordnen')+' · '+items.length+' '+t('left','offen'):t('Ready to verify','Bereit zur Prüfung')
   if(finder)$('h2').textContent=t('Find a card','Karte finden')
   $('[role=status]').textContent=message
@@ -1273,7 +1280,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   find.textContent=t('Find','Suchen')
   if(item.number) $('.probe').hidden=true
   ok.textContent=t('Confirm variant','Zuordnung speichern')
-  let player,team
+  let player,team,scopePanel,scopeRelease,scopeGroup
   if(cross){
    const fields=document.createElement('div')
    fields.className='clues'
@@ -1290,6 +1297,37 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    $('.probe').hidden=true
    input.placeholder=t('Exact code','Exakt')
    ok.textContent=finder?t('Add this copy','Exemplar hinzufügen'):t('Confirm identity','Zuordnung speichern')
+  }
+  if(finder&&scopeOptions.length){
+   scopePanel=document.createElement('details')
+   scopePanel.className='finderScope'
+   const summary=document.createElement('summary')
+   const fields=document.createElement('div')
+   const field=(label)=>{
+    const l=document.createElement('label'),select=document.createElement('select')
+    l.textContent=label;l.append(select);fields.append(l);return select
+   }
+   scopeRelease=field(t('Search release','Ausgabe suchen'))
+   scopeGroup=field(t('Search checklist','Checkliste suchen'))
+   scopeRelease.add(new Option(t('All releases','Alle Ausgaben'),''))
+   for(const option of scopeOptions)scopeRelease.add(new Option(option.label,option.id))
+   const refill=()=>{
+    scopeGroup.replaceChildren(new Option(t('All checklists','Alle Checklisten'),''))
+    const release=scopeOptions.find(option=>option.id===scopeRelease.value)
+    for(const group of release?.groups??[])scopeGroup.add(new Option(group,group))
+    scopeGroup.disabled=!release
+   }
+   const caption=()=>{
+    const chosen=scopeOptions.find(option=>option.id===scopeRelease.value)
+    summary.textContent=t('Scope: ','Bereich: ')+(chosen?[chosen.label,scopeGroup.value].filter(Boolean).join(' / '):t('All releases','Alle Ausgaben'))
+   }
+   const changedScope=()=>{
+    caption();reset()
+    note.textContent=t('Scope changed. Find again.','Bereich geändert. Erneut suchen.')
+   }
+   scopeRelease.onchange=()=>{refill();changedScope()}
+   scopeGroup.onchange=changedScope
+   refill();caption();scopePanel.append(summary,fields);choices.before(scopePanel)
   }
   const coverage=document.createElement('p')
   coverage.className='searchCoverage';coverage.setAttribute('role','status');coverage.hidden=true
@@ -1315,8 +1353,10 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    if(cross&&!n&&!clues.player&&!clues.team){note.textContent=t('Enter a code, player or team.','Nummer, Spieler oder Team eingeben.');return}
    if(!cross&&!n){note.textContent=t('Enter the printed number.','Nummer eingeben.');return}
    note.textContent=t('Searching…','Suche …')
+   if(scopePanel&&offset===0)scopePanel.open=false
    try{
-    const result=await lookup(item,n,clues,offset,snapshot)
+    const searchScope={release_id:scopeRelease?.value||"",kind:scopeGroup?.value||""}
+    const result=await lookup(item,n,clues,offset,snapshot,searchScope)
     const local=Array.isArray(result)
     const candidates=local?result.slice(offset,offset+12):result.items
     const total=local?result.length:result.total
@@ -1345,14 +1385,14 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
       const area=host.querySelector('textarea'),back=host.querySelector('button')
       host.querySelector('span').textContent=t('Known details','Bekannte Angaben')
       area.value=draft??[input.value.trim(),clues.player,clues.team].filter(Boolean).join(' · ')
-      host.querySelector('p').textContent=t('Only save if you know the checklist and slot. The finish stays unresolved.','Ausgabe offen. Speichern setzt alle Checklisten auf ungeprüft. Keine Variante wird gewählt.')
+      host.querySelector('p').textContent=prepare?t('Only save if you know the checklist and slot. The finish stays unresolved.','Nur mit bekannter Checkliste und Position speichern. Variante bleibt offen.'):t('Release unknown. The search scope is not saved. All checklists become unverified.','Ausgabe offen. Der Suchbereich wird nicht gespeichert. Alle Checklisten werden ungeprüft.')
       back.textContent=t('Back to search','Zurück zur Suche')
       const scope=host.querySelector('.scope')
       const readScope=prepare?.(scope,n,draftScope)
       const previous=ok.textContent
       ok.textContent=t('Save pending copy','Ungeklärt speichern')
       ok.disabled=false
-      $('.clues').hidden=true;coverage.hidden=true
+      $('.clues').hidden=true;coverage.hidden=true;if(scopePanel)scopePanel.hidden=true
       form.insertBefore(note,$('footer'));note.textContent=''
       const original=form.onsubmit
       back.onclick=()=>{
@@ -1360,7 +1400,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
        $('.source').hidden=false
        $('h2').textContent=t('Find a card','Karte finden')
        form.onsubmit=original;ok.textContent=previous
-       $('.clues').hidden=false
+       $('.clues').hidden=false;if(scopePanel)scopePanel.hidden=false
        host.replaceChildren(hand);body.insertBefore(note,host);ok.disabled=true;note.textContent=searchMessage;coverage.hidden=!coverage.textContent;input.focus()
       }
       form.onsubmit=async event=>{
@@ -1651,7 +1691,15 @@ function quick(){
 }
 function findCard(){
  const snapshot=usable?localStorage.fieldbook1:null
+ const releaseKey=s=>fragments[s].split('/')[0]
+ const scopeOptions=[]
+ for(let s=0;s<catalog.length;s++){
+  const id=releaseKey(s),found=scopeOptions.find(x=>x.id===id)
+  if(found)found.groups.push(groups[s])
+  else scopeOptions.push({id,label:years[s]+' · '+catalog[s],groups:[groups[s]]})
+ }
  inspectPending({
+  scopeOptions,
   prepare:(host,n,prior)=>{
    const select=document.createElement('select'),slot=document.createElement('select')
    select.setAttribute('aria-label','Known checklist');slot.setAttribute('aria-label','Known position')
@@ -1678,16 +1726,18 @@ function findCard(){
    change('Pending #'+code(i),()=>{const set=current();meta(i)[set.rows[i].length]={description};set.rows[i].push(2);set.checked=false})
   },
   finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
-  lookup:async (_,n,{player,team},offset=0)=>{
+  lookup:async (_,n,{player,team},offset=0,_snapshot,scope={})=>{
    const results=[]
+   const inScope=s=>(!scope.release_id||scope.release_id===releaseKey(s))&&(!scope.kind||scope.kind===groups[s])
    for(let s=0;s<sizes.length;s++)for(let i=0;i<sizes[s];i++){
+    if(!inScope(s))continue
     const who=sampleIdentity(i,s)
     if(n&&code(i,s)!==n||!who.player.toLowerCase().includes(player.toLowerCase())||!who.team.toLowerCase().includes(team.toLowerCase()))continue
     for(const v of [0,1])results.push({i,s,v,recap:catalog[s]+' / '+groups[s]+' · #'+code(i,s)+' · '+variants[v],release:years[s]+' · '+sports[s]+' · '+catalog[s]+' / '+groups[s]+(s===4?' · Partial':''),
      label:'#'+code(i,s)+' · '+who.player+' · '+who.team,finish:v?'Gold foil /75':'Base · matte',limit:v?75:0,
      hint:db.sets[s].rows[i].includes(v)?'Already owned · adds another copy':''})
    }
-   return {items:results.slice(offset,offset+12),total:results.length,has_more:offset+12<results.length,partial:true}
+   return {items:results.slice(offset,offset+12),total:results.length,has_more:offset+12<results.length,partial:inScope(4)}
   },
   commit:async (_,{s,i,v},details)=>{
    if(usable&&snapshot!==localStorage.fieldbook1)throw Error()
