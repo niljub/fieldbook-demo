@@ -715,6 +715,27 @@ main{padding-bottom:44px}
 #editions .bookRow>a:first-child{padding-bottom:4px}
 #editions .bookRow a.stackLink{display:inline-flex;min-height:44px;padding:0 12px;margin:0 0 10px calc(22% + 4px);font-weight:700;border:0;color:#104638;text-decoration:underline;text-decoration-color:#ad671e;text-underline-offset:4px}
 @media(max-width:740px){#editions .bookRow a.stackLink{margin-left:calc(25% + 4px)}}
+
+/* Browser-local pending review: exact known checklist only. */
+#book .samplerPending{margin:0 0 30px;background:#fffdf3;border:1px solid #a1aca1;border-left:7px solid #d09338;padding:20px 24px;color:#143e32}
+#book .samplerPending .pendingHeading{display:grid;grid-template-columns:1fr minmax(0,1fr);align-items:end;gap:14px;margin-bottom:12px}
+#book .samplerPending .pendingHeading small{font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#70461a}
+#book .samplerPending h2{margin:4px 0 0;font:700 32px Barlow,sans-serif;line-height:1.05;text-transform:uppercase}
+#book .samplerPending h2 span{display:inline-block;color:#70461a;margin-left:5px;font-variant-numeric:tabular-nums}
+#book .samplerPending p{margin:0;font-size:14px;line-height:1.45}
+#book .samplerPending ul{padding:0;margin:0;list-style:none}
+#book .samplerPending li{display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(100px,auto);align-items:center;gap:12px;border-top:1px solid #a1aca1;padding:8px 0;min-height:54px}
+#book .samplerPending li b,#book .samplerPending li small{display:block;overflow-wrap:anywhere}
+#book .samplerPending li small{font-size:12px;line-height:1.4;margin-top:3px}
+#book .samplerPending .pendingCount{text-align:right;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#book .samplerPending li a{display:flex;justify-content:center;align-items:center;min-height:44px;font-weight:700;color:#104638;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){
+ #book .samplerPending{padding:15px 12px;border-left-width:5px}
+ #book .samplerPending .pendingHeading{grid-template-columns:1fr;gap:7px}
+ #book .samplerPending h2{font-size:28px}
+ #book .samplerPending li{grid-template-columns:minmax(0,1fr) 28px minmax(75px,auto);gap:7px}
+ #book .samplerPending li a{font-size:13px}
+}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -739,6 +760,7 @@ main{padding-bottom:44px}
 </main>
 <main hidden id="book"><small>Local collection / Fictional releases</small><div class="tradeHead"><h1>My collection</h1><button id="tradeOpen">Trade lists</button></div>
 <div id="resumeSet"></div>
+<section id="pendingQueue" class="samplerPending" aria-labelledby="pendingQueueTitle" hidden></section>
 <div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
 <input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden>No matching releases. <button>Clear search</button></div><div id="editions"></div></main>
 <main hidden id="directory"><small>Fictional releases / Football (soccer) &amp; more</small><h1>Catalog</h1>
@@ -949,7 +971,7 @@ function sets(){
  modal.scrollTop=0
 }
 modal.addEventListener('close',()=>modal.classList.remove('library'))
-function choose(s,routed=false){if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
+function choose(s,routed=false,persist=true){if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
 function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
 modal.addEventListener('close',()=>delete modal.dataset.origin)
@@ -1677,6 +1699,13 @@ function route(){
  const [hash,params]=location.hash.split('?')
  const s=fragments.findIndex(h=>hash===h||hash.startsWith(h+'/'))
  const page=s>=0?binder:hash==='#collection'?book:hash==='#catalog'?directory:hash==='#account'?profile:home
+ const pendingLink=page===binder&&hash===fragments[s]&&new URLSearchParams(params).get('pending')==='checklist'
+ let pendingAvailable=true
+ if(pendingLink&&usable){
+  const latest=readBinder()
+  if(latest&&latest.sets.length===sizes.length)db.sets=latest.sets
+  else pendingAvailable=false
+ }
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
 
  for(const node of [home,directory,profile,binder,book])node.hidden=node!==page
@@ -1689,7 +1718,7 @@ function route(){
  document.title='Fieldbook · '+(page===home?'Sports card collection book':active[0].toUpperCase()+active.slice(1))
  toast.innerHTML=''
  if(page===binder){
- choose(s<0?db.s:s,true)
+ choose(s<0?db.s:s,true,!pendingLink)
  const pos=current().rows.findIndex((_,i)=>hash===fragments[s]+'/'+code(i))
  if(pos>=0)detail(pos)
  if(hash===fragments[s]+"/quick"){history.replaceState(null,"",fragments[s]);quick()}
@@ -1702,6 +1731,12 @@ function route(){
  try{searchIndex()}catch{hitCount.textContent='Catalog unavailable. Reload to retry.';hits.replaceChildren();moreCards.hidden=true}
  }else if(page===profile)accountPage()
  const h=page.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0)
+ // A review deep link carries only an existing public checklist fragment.
+ // Resolve current local rows rather than trusting a count in the URL.
+ if(pendingLink){
+  if(pendingAvailable&&current().rows.some(row=>row.includes(2)))reviewPending()
+  else toast.textContent='No pending copies remain in this checklist. Return to Collection.'
+ }
  if(page===directory&&history.state?.index>=0){
  hits.children[history.state.index]?.focus({preventScroll:true})
  scrollTo(0,history.state.y)
@@ -1747,7 +1782,20 @@ function edition(s,browsing=false,starting=false){
  const {count,pending,percent,extras,gaps,checked}=summary(s)
  return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${starting?sizes[s]+' cards · Choose set →':browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${gaps?gaps+(checked?' missing':' unchecked'):'All slots filled'}${pending?' · '+pending+' pending':''}${extras?' · '+extras+' extra':''} →`}</span></a>`
 }
+function pendingQueuePage(){
+ const region=el('pendingQueue')
+ const rows=catalog.map((name,s)=>({s,name,count:summary(s).pending})).filter(row=>row.count>0)
+ region.hidden=!rows.length
+ region.replaceChildren()
+ if(!rows.length)return
+ // Names, years, groups and fragments are fixed fictional catalog data.
+ // No copy IDs, private descriptions or serials are included in overview.
+ const total=rows.reduce((n,row)=>n+row.count,0)
+ region.innerHTML='<div class="pendingHeading"><div><small>Review needed</small><h2 id="pendingQueueTitle">Unidentified cards <span>'+total+'</span></h2></div><p>Saved in known checklist slots, but not yet identified. These are not verified missing cards.</p></div><ul>'+
+  rows.map(({s,name,count})=>'<li><div><b>'+name+'</b><small>'+years[s]+' · '+groups[s]+'</small></div><span class="pendingCount" aria-label="'+count+' copies">'+count+'</span><a href="'+fragments[s]+'?pending=checklist" aria-label="Review · '+name+' · '+groups[s]+'">Review →</a></li>').join('')+'</ul>'
+}
 function libraryPage(){
+ pendingQueuePage()
  const ids=[...new Set([db.s,...(db.recent||[]),...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
  const empty=!db.sets.some(set=>set.rows.some(a=>a.length))
  sortBook.hidden=empty
