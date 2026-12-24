@@ -982,21 +982,35 @@ if(prior){
  ;(next?.querySelector(kind)||reset).focus()
 }
 }
-function show(html){modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Fieldbook');if(!modal.open)modal.showModal()}
+let modalStorage
+function show(html){if(!modal.open)modalStorage=usable?localStorage.fieldbook1:null;modal.innerHTML='<button class=close aria-label="Close" onclick="modal.close()">×</button>'+html;modal.setAttribute('aria-label',modal.querySelector('h2')?.textContent||'Fieldbook');if(!modal.open)modal.showModal()}
 const fragments=['sample-coastal','sample-hoops','sample-ice','sample-meridian','sample-meridian','sample-diamond'].map((key,i)=>checklistHash(key,i===4?'Nightfall':'Base'))
-window.addEventListener('storage',e=>{
- if(!usable||e.key!=='fieldbook1')return
- const latest=readBinder()
- if(!latest||latest.sets.length!==sizes.length)return
+function refreshExternal(forceNotice=false){
  const showing=modal.open&&modal.classList.contains('library')
+ const stale=modal.open&&!showing
+ if(stale)modal.close()
+ clearTimeout(timer);toast.textContent=''
+ const latest=readBinder()
+ if(!latest||latest.sets.length!==sizes.length){
+  toast.textContent='Collection storage changed. Reload before editing.'
+  return
+ }
  db.sets=latest.sets
- toast.innerHTML=''
  draw()
  if(!book.hidden)libraryPage()
  if(!directory.hidden)searchIndex()
  if(!profile.hidden)accountPage()
  startEmpty.hidden=true
  if(showing)modal.querySelector('.query input').oninput()
+ if(stale||forceNotice){
+  toast.textContent='Collection changed in another tab. Open the card or review again.'
+  if(!binder.hidden)titleSet.focus({preventScroll:true})
+  else if(!directory.hidden)directory.querySelector('h1').focus({preventScroll:true})
+ }
+}
+window.addEventListener('storage',e=>{
+ if(!usable||(e.key!==null&&e.key!=='fieldbook1'))return
+ refreshExternal()
 })
 function sets(){
  modal.classList.add('library')
@@ -1034,7 +1048,20 @@ function sets(){
 }
 modal.addEventListener('close',()=>modal.classList.remove('library'))
 function choose(s,routed=false,persist=true){if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
-function change(msg,fn){let origin=modal.open?modal.dataset.origin:null;let prev=structuredClone(current());fn();save();draw();if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()});clearTimeout(timer);toast.innerHTML=msg+'<button>Undo</button>';toast.firstElementChild.onclick=()=>{db.sets[db.s]=prev;save();draw();modal.close();toast.innerHTML=''};timer=setTimeout(()=>toast.innerHTML='',9000)}
+function change(msg,fn){
+ if(modal.open&&!modal.classList.contains('library')&&usable&&modalStorage!==localStorage.fieldbook1){refreshExternal(true);return false}
+ const origin=modal.open?modal.dataset.origin:null,s=db.s,prev=structuredClone(current())
+ fn();save();draw()
+ if(origin)requestAnimationFrame(()=>{if(!modal.open)(cards.querySelector('[data-pos="'+origin+'"] .art')||f).focus()})
+ const stored=usable?localStorage.fieldbook1:null,after=JSON.stringify(db.sets)
+ clearTimeout(timer);toast.textContent=msg
+ const undo=document.createElement('button');undo.textContent='Undo';toast.append(undo)
+ undo.onclick=()=>{
+  if(db.s!==s||JSON.stringify(db.sets)!==after||usable&&stored!==localStorage.fieldbook1){refreshExternal(true);return}
+  db.sets[s]=prev;save();draw();modal.close();toast.textContent=''
+ }
+ timer=setTimeout(()=>toast.textContent='',9000);return true
+}
 function add(i,v=0){change(player(i)+' · '+variants[v],()=>{current().rows[i].push(v);if(v===2)current().checked=false});modal.close()}
 modal.addEventListener('close',()=>delete modal.dataset.origin)
 function detail(i){modal.dataset.origin=i;show(`<div class=identity><div class=detailArt>${art(i)}</div><div><small>#${code(i)} / ${teams[i%6]}</small><h2>${player(i)}</h2><p>${years[db.s]} · ${catalog[db.s]}<br>${state(current().rows[i])} · ${current().rows[i].length} ${current().rows[i].length===1?"copy":"copies"}</p></div></div><h3>Add a copy</h3><div class=finishes>${variants.map((v,j)=>`<button onclick="add(${i},${j})"><b>+ ${v}</b><span>${['Matte · unnumbered','Metallic border · /75','Unsure · review later'][j]}</span></button>`).join('')}</div><h3>Copies</h3>`+(current().rows[i].includes(2)?'<p class=scopeNote>Demo pending copies stay in this slot. Checklist correction with history is available in the private app.</p>':'')+(current().rows[i].map((v,j)=>`<div class=record><b>${variants[v]}</b><span></span><div><button onclick="copyEdit(${i},${j})">Edit copy ${j+1}</button>${v===2?`<button onclick="modal.close();reviewPending(${i},${j})">Identify</button>`:''}<button class=remove aria-label="Remove copy ${j+1}" onclick="edit(${i},${j},-1)">Remove</button></div></div>`).join('')||'None logged'));modal.querySelectorAll('.record span').forEach((el,j)=>{const m=meta(i)[j];el.textContent=[m?.serial?'Serial '+m.serial+' / 75':'',m?.condition,m?.description].filter(Boolean).join(' · ')})}
@@ -1659,6 +1686,7 @@ function tradeSheet({read,german=false}){
 }
 /* end tray js */
 function copyEdit(i,j){
+ if(modal.open&&usable&&modalStorage!==localStorage.fieldbook1){refreshExternal(true);return}
  const v=current().rows[i][j]
  show(`<small>${catalog[db.s]} / #${code(i)}</small><h2>${player(i)}</h2><p>${variants[v]} · Copy ${j+1}</p><form><div id="fields"></div><button class="gold">Save copy</button></form>`)
  copyFields(modal.querySelector('#fields'),{...meta(i)[j],limit:v===1?75:0})
