@@ -736,6 +736,12 @@ main{padding-bottom:44px}
  #book .samplerPending li{grid-template-columns:minmax(0,1fr) 28px minmax(75px,auto);gap:7px}
  #book .samplerPending li a{font-size:13px}
 }
+
+#book .shelfScope{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:44px;width:fit-content;max-width:100%;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;margin:0 0 6px;cursor:pointer}
+#book .shelfScope[hidden]{display:none}
+#book .shelfScope input{width:20px;min-width:0;height:20px;min-height:0;max-width:20px;padding:0;margin:0;accent-color:#115542;flex:0 0 20px}
+#book .shelfScope span{font-variant-numeric:tabular-nums;font-weight:600;background:#e6e5d7;color:#143e32;padding:2px 7px;border-radius:2px}
+#book #noRelease button{margin:4px 3px 4px 0}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -762,7 +768,8 @@ main{padding-bottom:44px}
 <div id="resumeSet"></div>
 <section id="pendingQueue" class="samplerPending" aria-labelledby="pendingQueueTitle" hidden></section>
 <div class="strip"><h2>All checklists</h2><select id="sortBook" aria-label="Order checklists"><option>Recent</option><option>Completion</option><option>Year</option></select></div>
-<input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden>No matching releases. <button>Clear search</button></div><div id="editions"></div></main>
+<label class="shelfScope"><input type="checkbox" id="mineBook"> My checklists only <span id="mineCount">0</span></label>
+<input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden><span id="emptyShelfMessage">No matching releases.</span> <button id="clearBookSearch">Clear search</button> <button id="clearMine" hidden>Show all checklists</button></div><div id="editions"></div></main>
 <main hidden id="directory"><small>Fictional releases / Football (soccer) &amp; more</small><h1>Catalog</h1>
 <div class="switcher"><button id="byCard">Find cards</button><button id="bySet">Browse releases</button></div>
 <div class="chips" id="sportChips"></div><div class="facets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
@@ -903,7 +910,7 @@ season.textContent=years[db.s]+' / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
 const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
 const pendingCount=rows.flat().filter(v=>v===2).length,pendingOnly=rows.filter(a=>a.length&&a.every(v=>v===2)).length
-score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${pendingOnly?'<span>'+pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions')+'</span>':''}${checked?'Verified':'Unverified'}</div>`
+score.innerHTML=`<b>${owned} / ${total()} collected <em>${progressPercent(owned,total()).replace("<","&lt;")}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${pendingOnly?'<span>'+pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions')+'</span>':''}${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#/,'')
@@ -1624,6 +1631,22 @@ function csv(s=db.s){let a=document.createElement('a');a.href=URL.createObjectUR
 /* shell js */
 const fieldRoutes=['#home','#collection','#catalog','#account']
 const brandPath='M7 3H44L39 11H14L10 41H1ZM17 14H37L32 22H24L23 26H30L25 33H22L21 41H12Z'
+
+// Keep percentage labels truthful even for large checklists. Sorting uses
+// the unrounded fraction; unknown totals sort after known totals.
+function positionRatio(recorded,total){
+ return total>0?recorded/total:-1
+}
+function progressPercent(recorded,total,locale='en-GB'){
+ if(!(total>0))return ''
+ if(recorded===0)return '0'
+ if(recorded===total)return '100'
+ const percent=100*positionRatio(recorded,total)
+ const rounded=Math.round(percent)
+ if(rounded===0)return '<1'
+ if(rounded===100)return '>99'
+ return rounded.toLocaleString(locale)
+}
 const el=id=>document.getElementById(id)
 const artAt=(s,i)=>jersey(i,s,code(i,s),sampleIdentity(i,s).player,teams[i%6])
 el('fan').innerHTML=[2,5,0].map((s,j)=>artAt(s,[12,5,6][j])).join('')
@@ -1775,7 +1798,7 @@ function summary(s){
  const count=rows.filter(a=>a.some(v=>v!==2)).length
  const pending=rows.flat().filter(v=>v===2).length
  const extras=rows.reduce((n,a)=>n+extra(a),0)
- const percent=Math.round(count/rows.length*100)
+ const percent=progressPercent(count,rows.length).replace("<","&lt;")
  return {count,pending,percent,extras,gaps:rows.filter(a=>!a.length).length,pendingOnly:rows.filter(a=>a.length&&a.every(v=>v===2)).length,checked:checked&&!pending}
 }
 function coverageStatus(s){
@@ -1805,21 +1828,31 @@ function pendingQueuePage(){
 function libraryPage(){
  pendingQueuePage()
  const ids=[...new Set([db.s,...(db.recent||[]),...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
- const empty=!db.sets.some(set=>set.rows.some(a=>a.length))
+ const tracked=i=>db.sets[i].checked||db.sets[i].rows.some(a=>a.length)
+ const trackedCount=ids.filter(tracked).length
+ const empty=trackedCount===0
+ const mine=el('mineBook')
+ mine.parentElement.hidden=empty
+ if(empty)mine.checked=false
+ el('mineCount').textContent=String(trackedCount)
  sortBook.hidden=empty
- el('book').querySelector('.strip h2').textContent=empty?'Choose a release':'All checklists'
+ el('book').querySelector('.strip h2').textContent=empty?'Choose a release':mine.checked?'My checklists':'All checklists'
  if(empty)resumeSet.innerHTML='<div><small>Your first card</small><h2>Which set is it from?</h2>Choose a release below, then tap + on a card or use Quick add for a stack.</div><a class="cta" href="#catalog">Find by number →</a>'
  else resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
- if(sortBook.selectedIndex===1)ids.sort((a,b)=>summary(b).percent-summary(a).percent)
+ if(sortBook.selectedIndex===1)ids.sort((a,b)=>positionRatio(summary(b).count,sizes[b])-positionRatio(summary(a).count,sizes[a]))
  if(sortBook.selectedIndex===2)ids.sort((a,b)=>years[b]-years[a])
  const words=releaseFilter.value.trim().toLowerCase().split(/\s+/)
- const matches=ids.filter(i=>words.every(w=>[catalog[i],years[i],groups[i],sports[i],sports[i]==='Football'?'soccer':''].join(' ').toLowerCase().includes(w)))
+ const matches=ids.filter(i=>(!mine.checked||tracked(i))&&words.every(w=>[catalog[i],years[i],groups[i],sports[i],sports[i]==='Football'?'soccer':''].join(' ').toLowerCase().includes(w)))
  noRelease.hidden=matches.length>0
+ el('emptyShelfMessage').textContent=mine.checked?'No matching checklists in your collection.':'No matching releases.'
+ el('clearMine').hidden=!mine.checked
  editions.innerHTML=matches.map(i=>`<div class="bookRow">${edition(i,false,empty)}<a class="stackLink" aria-label="Quick add · ${catalog[i]} · ${groups[i]}" href="${fragments[i]}/quick">+ Quick add</a></div>`).join('')
 }
 releaseFilter.oninput=libraryPage
-noRelease.querySelector('button').onclick=()=>{releaseFilter.value='';libraryPage();releaseFilter.focus()}
+el('clearBookSearch').onclick=()=>{releaseFilter.value='';libraryPage();releaseFilter.focus()}
 sortBook.onchange=libraryPage
+el('mineBook').onchange=libraryPage
+el('clearMine').onclick=()=>{el('mineBook').checked=false;releaseFilter.value='';libraryPage();el('mineBook').focus()}
 archive.onclick=()=>{
  const link=document.createElement('a')
  link.download='fieldbook-local.json'
