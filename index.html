@@ -203,6 +203,7 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
  min-height:44px;padding:6px 9px;font:700 13px/1.2 Archivo,system-ui,sans-serif;
 }
 .stackReview .nextChoice:disabled{opacity:.55}
+.inspection.tray .searchCoverage:not([hidden]){font-size:13px;line-height:1.35;color:#465e51;border-left:3px solid #cc7c27;padding:4px 8px;margin:9px 0}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -1290,6 +1291,9 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    input.placeholder=t('Exact code','Exakt')
    ok.textContent=finder?t('Add this copy','Exemplar hinzufügen'):t('Confirm identity','Zuordnung speichern')
   }
+  const coverage=document.createElement('p')
+  coverage.className='searchCoverage';coverage.setAttribute('role','status');coverage.hidden=true
+  choices.before(coverage)
   const nav=document.createElement('div')
   nav.className='pageNav'
   choices.after(nav)
@@ -1297,6 +1301,8 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   function reset(){
    if(finder)$('.source').hidden=false
    nav.replaceChildren();epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
+   coverage.textContent='';coverage.hidden=true
+   form.insertBefore(note,$('footer'))
    $('.details').replaceChildren();note.textContent='';ok.disabled=true
   }
   reset()
@@ -1318,14 +1324,19 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
     if(token!==epoch||!d.open)return
     note.textContent=candidates.length?'':cross?t('No matches. Check the code or remove a filter.','Kein Treffer. Nummer oder Filter prüfen.'):t('No exact match in this checklist.','Kein Treffer in dieser Checkliste.')
     if(!candidates.length&&total)throw Error()
-    if(!candidates.length&&result.partial)note.textContent+=t(' Some releases have partial coverage.',' Einige Ausgaben sind nur teilweise erfasst.')
+    if(result.partial){
+     coverage.textContent=t('Some checklists have partial coverage. Results are not exhaustive.','Einige Checklisten sind nur teilweise erfasst. Treffer sind nicht vollständig.')
+     coverage.hidden=false
+    }
     if(!candidates.length){
+     body.insertBefore(note,$('.details'))
      if(!finder||!pending)return
      const hand=document.createElement('button')
      hand.type='button'
      hand.textContent=t('Record as pending','Ungeklärt erfassen')
      $('.details').append(hand)
-     let draft
+     let draft,draftScope
+     const searchMessage=note.textContent
      hand.onclick=()=>{
       $('.source').hidden=true
       $('h2').textContent=t('Pending copy','Ungeklärte Karte')
@@ -1337,20 +1348,20 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
       host.querySelector('p').textContent=t('Only save if you know the checklist and slot. The finish stays unresolved.','Ausgabe offen. Speichern setzt alle Checklisten auf ungeprüft. Keine Variante wird gewählt.')
       back.textContent=t('Back to search','Zurück zur Suche')
       const scope=host.querySelector('.scope')
-      const readScope=prepare?.(scope,n)
+      const readScope=prepare?.(scope,n,draftScope)
       const previous=ok.textContent
       ok.textContent=t('Save pending copy','Ungeklärt speichern')
       ok.disabled=false
-      $('.clues').hidden=true
-      note.textContent=''
+      $('.clues').hidden=true;coverage.hidden=true
+      form.insertBefore(note,$('footer'));note.textContent=''
       const original=form.onsubmit
       back.onclick=()=>{
-       draft=area.value
+       draft=area.value;draftScope=readScope?.()
        $('.source').hidden=false
        $('h2').textContent=t('Find a card','Karte finden')
        form.onsubmit=original;ok.textContent=previous
        $('.clues').hidden=false
-       host.replaceChildren(hand);ok.disabled=true;note.textContent='';input.focus()
+       host.replaceChildren(hand);body.insertBefore(note,host);ok.disabled=true;note.textContent=searchMessage;coverage.hidden=!coverage.textContent;input.focus()
       }
       form.onsubmit=async event=>{
        event.preventDefault()
@@ -1422,7 +1433,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
      }
     }
     choices.scrollTop=0;choices.querySelector('input').focus()
-   }catch(err){if(token===epoch)note.textContent=err?.status===409?t('Catalog changed. Reopen and search again.','Katalog geändert. Neu laden und erneut suchen.'):t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.')}
+   }catch(err){if(token===epoch&&d.open){note.textContent=err?.status===409?t('Catalog changed. Reopen and search again.','Katalog geändert. Neu laden und erneut suchen.'):t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.');find.focus()}}
   }
   find.onclick=()=>search()
   if(item.number)search();else input.focus()
@@ -1641,7 +1652,7 @@ function quick(){
 function findCard(){
  const snapshot=usable?localStorage.fieldbook1:null
  inspectPending({
-  prepare:(host,n)=>{
+  prepare:(host,n,prior)=>{
    const select=document.createElement('select'),slot=document.createElement('select')
    select.setAttribute('aria-label','Known checklist');slot.setAttribute('aria-label','Known position')
    select.required=slot.required=true
@@ -1655,24 +1666,28 @@ function findCard(){
     for(let i=0;i<sizes[s];i++)slot.add(new Option('#'+code(i,s)+' · '+sampleIdentity(i,s).player,String(i)))
    }
    host.append(select,slot)
-   return ()=>[Number(select.value),Number(slot.value)]
+   if(prior?.[0]){select.value=prior[0];select.onchange();if(prior[1])slot.value=prior[1]}
+   return ()=>[select.value,slot.value]
   },
-  pending:async (description,[s,i])=>{
+  pending:async (description,[checklist,position])=>{
+   if(checklist===''||position==='')throw Error()
+   const s=Number(checklist),i=Number(position)
+   if(!Number.isInteger(s)||!Number.isInteger(i)||s<0||s>=sizes.length||i<0||i>=sizes[s])throw Error()
    if(usable&&snapshot!==localStorage.fieldbook1)throw Error()
    choose(s);q.value=code(i);f.selectedIndex=0
    change('Pending #'+code(i),()=>{const set=current();meta(i)[set.rows[i].length]={description};set.rows[i].push(2);set.checked=false})
   },
   finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
-  lookup:async (_,n,{player,team})=>{
+  lookup:async (_,n,{player,team},offset=0)=>{
    const results=[]
    for(let s=0;s<sizes.length;s++)for(let i=0;i<sizes[s];i++){
     const who=sampleIdentity(i,s)
     if(n&&code(i,s)!==n||!who.player.toLowerCase().includes(player.toLowerCase())||!who.team.toLowerCase().includes(team.toLowerCase()))continue
-    for(const v of [0,1])results.push({i,s,v,recap:catalog[s]+' / '+groups[s]+' · #'+code(i,s)+' · '+variants[v],release:years[s]+' · '+sports[s]+' · '+catalog[s]+' / '+groups[s],
+    for(const v of [0,1])results.push({i,s,v,recap:catalog[s]+' / '+groups[s]+' · #'+code(i,s)+' · '+variants[v],release:years[s]+' · '+sports[s]+' · '+catalog[s]+' / '+groups[s]+(s===4?' · Partial':''),
      label:'#'+code(i,s)+' · '+who.player+' · '+who.team,finish:v?'Gold foil /75':'Base · matte',limit:v?75:0,
      hint:db.sets[s].rows[i].includes(v)?'Already owned · adds another copy':''})
    }
-   return results
+   return {items:results.slice(offset,offset+12),total:results.length,has_more:offset+12<results.length,partial:true}
   },
   commit:async (_,{s,i,v},details)=>{
    if(usable&&snapshot!==localStorage.fieldbook1)throw Error()
