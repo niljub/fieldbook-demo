@@ -186,6 +186,23 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
   box-sizing:border-box;width:100%;min-width:0;min-height:44px;
   margin:5px 0 0;padding:8px;font:400 16px Archivo,system-ui,sans-serif;
 }
+/* Sticky selection summary is batch-local, not collection completion. */
+.stackReview.reviewing{scroll-padding-bottom:148px}
+.stackReview .batchProgress[hidden],.stackReview .nextChoice[hidden]{display:none}
+.stackReview .batchProgress {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+ border-top:1px solid #aeb8a9;padding:7px 0;margin:0 0 4px;color:#14392f;
+ font:600 13px/1.35 Archivo,system-ui,sans-serif;
+}
+.stackReview .batchChoiceCount{min-width:0}
+.stackReview .batchChoiceCount span{display:block;overflow-wrap:anywhere}
+.stackReview .batchCountMain{font:700 15px/1.35 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stackReview .batchCountDetail{font:600 12px/1.35 Archivo,system-ui,sans-serif;color:#495c4f}
+.stackReview .nextChoice{
+ color:#14392f;background:#fffdf5;border:1px solid #677b6c;
+ min-height:44px;padding:6px 9px;font:700 13px/1.2 Archivo,system-ui,sans-serif;
+}
+.stackReview .nextChoice:disabled{opacity:.55}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -1049,10 +1066,10 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
  <small></small><h2 id="tray-title">${t('Quick add','Stapel erfassen')}</h2>
  <label>${t('Printed numbers','Gedruckte Nummern')}<input required maxlength="400" autocomplete="off" placeholder="3, 8, 8, 14"></label>
  <p>${t('Repeat a number for doubles. Up to 50 copies per batch.','Nummern für mehrere Exemplare wiederholen. Bis zu 50 Karten.')}</p>
- <button type="button" class="discard" hidden>${t("Discard draft","Entwurf verwerfen")}</button><div class="lines"></div><output aria-live="polite"></output><footer><button type="submit"></button></footer></form>`
+ <button type="button" class="discard" hidden>${t("Discard draft","Entwurf verwerfen")}</button><div class="lines"></div><output aria-live="polite"></output><footer><div class="batchProgress" hidden><div class="batchChoiceCount" role="status" aria-live="polite" aria-atomic="true"><span class="batchCountMain"></span><span class="batchCountDetail"></span></div><button class="nextChoice" type="button">${t('Next choice','Nächste Wahl')}</button></div><button type="submit"></button></footer></form>`
  const get=s=>dialog.querySelector(s)
  get('small').textContent=title
- const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]')
+ const field=get('input'),lines=get('.lines'),note=get('output'),go=get('[type=submit]'),progress=get('.batchProgress'),nextChoice=get('.nextChoice')
  if(incomplete){
   const guide=document.createElement('div')
   guide.className='partialGuide'
@@ -1062,7 +1079,22 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
   field.setAttribute('aria-describedby',guide.id)
  }
  let entries=[],waiting=false
- function reset(){dialog.classList.remove('reviewing');entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen')}
+ function updateProgress(){
+  progress.hidden=!entries.length
+  if(!entries.length)return
+  const chosen=entries.filter(r=>r.select.value!==''),pending=chosen.filter(r=>r.options[r.select.value]?.pendingChoice).length,remaining=entries.length-chosen.length
+  get('.batchCountMain').textContent=chosen.length+' / '+entries.length+t(' choices set',' gewählt')
+  get('.batchCountDetail').textContent=remaining+t(' to choose',' offen')+' · '+pending+t(' pending',' ungeklärt')
+  nextChoice.hidden=remaining===0
+  nextChoice.disabled=waiting
+ }
+ nextChoice.onclick=()=>{
+  const row=entries.find(r=>r.select.value==='')
+  if(!row||waiting)return
+  row.select.scrollIntoView({block:'center',inline:'nearest'})
+  row.select.focus({preventScroll:true})
+ }
+ function reset(){dialog.classList.remove('reviewing');entries=[];lines.replaceChildren();note.textContent='';go.textContent=t('Review numbers','Nummern prüfen');updateProgress()}
  reset()
  const key='fieldbook:batch:'+scope,discard=get('.discard')
  let draft={}
@@ -1094,7 +1126,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
   if(numbers.length>50||numbers.some(n=>!/^(?:[a-z]{1,4}-)?\d{1,6}$/i.test(n))){
    note.textContent=t('Enter 1–50 printed numbers.','Bitte 1–50 Nummern eingeben.');return
   }
-  waiting=true;discard.disabled=true;go.disabled=true;field.readOnly=true;get('.cancel').disabled=true
+  waiting=true;discard.disabled=true;go.disabled=true;nextChoice.disabled=true;field.readOnly=true;get('.cancel').disabled=true
   try{
    if(entries.length){
     const selected=entries.map(({options,select,serial,clueText})=>({...options[select.value],serial:serial.value?Number(serial.value):undefined,...(options[select.value]?.pendingChoice&&clueText?.trim()?{clue:clueText.trim()}:{})}))
@@ -1163,7 +1195,8 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
      }
     }
     display(index>=0?restore.serial:undefined)
-    select.onchange=()=>{if(select.value&&!options[select.value]?.pendingChoice)row.clueText="";display();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
+    row.display=display
+    select.onchange=()=>{if(select.value&&!options[select.value]?.pendingChoice)row.clueText="";display();updateProgress();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
     return row
    })
    note.textContent=incomplete?t('Pending cards stay out of completion and require review.','Ungeklärte Karten zählen erst nach der Zuordnung.'):t('Check each variant. Pending copies require review.','Jede Variante prüfen. Ungeklärte Karten müssen zugeordnet werden.')
@@ -1174,12 +1207,13 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
     fill.type='button'
     fill.textContent=t('Fill empty rows with Base','Leere Zeilen mit Base füllen')
     fill.onclick=()=>{
-     for(const row of eligible)if(!row.select.value){row.select.value=String(row.options.findIndex(v=>v.base));row.select.onchange()}
+     for(const row of eligible)if(!row.select.value){row.select.value=String(row.options.findIndex(v=>v.base));row.clueText="";row.display()}
+     updateProgress();persist()
      note.textContent=t('Unambiguous Base choices filled. Review before saving.','Eindeutige Base-Varianten ergänzt. Bitte prüfen.')
     }
     lines.prepend(fill)
    }
-   persist();const first=entries.find(x=>x.select.value==='')
+   updateProgress();persist();const first=entries.find(x=>x.select.value==='')
    if(first)first.select.focus()
   }catch(err){
    if(err.status===409){
@@ -1193,7 +1227,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
    }
    else note.textContent=t('Unable to confirm. Retry this same batch.','Keine Bestätigung. Gleichen Stapel erneut versuchen.')
   }finally{
-   lines.inert=false;waiting=false;discard.disabled=false;field.readOnly=false;go.disabled=false;get('.cancel').disabled=false
+   lines.inert=false;waiting=false;discard.disabled=false;field.readOnly=false;go.disabled=false;nextChoice.disabled=false;get('.cancel').disabled=false
   }
  }
 }
