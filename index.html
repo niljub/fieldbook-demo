@@ -902,8 +902,8 @@ let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
 season.textContent=years[db.s]+' / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
 const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
-const pendingCount=rows.flat().filter(v=>v===2).length
-score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${checked?'Verified':'Unverified'}</div>`
+const pendingCount=rows.flat().filter(v=>v===2).length,pendingOnly=rows.filter(a=>a.length&&a.every(v=>v===2)).length
+score.innerHTML=`<b>${owned} / ${total()} collected <em>${Math.round(owned/total()*100)}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${pendingOnly?'<span>'+pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions')+'</span>':''}${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#/,'')
@@ -956,7 +956,7 @@ function sets(){
   const line=i=>{
    const set=db.sets[i],left=set.rows.filter(a=>!a.length).length
    const pending=set.rows.flat().filter(x=>x===2).length
-   return `<div class=edition><button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${count(i)===sizes[i]?'Complete':set.checked?'Verified':count(i)?'In progress':'Start'}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>
+   return `<div class=edition><button class=set aria-current="${i===db.s}" onclick="choose(${i})">${art(0,i)}<span><small>${years[i]} / ${sports[i]} · ${groups[i]}</small><b>${catalog[i]}</b><span>${count(i)} / ${sizes[i]} collected · ${coverageStatus(i)}</span><progress aria-label="${catalog[i]} collected" max="${sizes[i]}" value="${count(i)}"></progress></span></button>
     ${left?`<button class=gapLink onclick="choose(${i});byStatus(current().checked?4:3)">${left} ${set.checked?'missing':'unchecked'} →</button>`:''}
     ${pending?`<button class=gapLink onclick="choose(${i});reviewPending()">${pending} pending →</button>`:''}</div>`
   }
@@ -1776,11 +1776,19 @@ function summary(s){
  const pending=rows.flat().filter(v=>v===2).length
  const extras=rows.reduce((n,a)=>n+extra(a),0)
  const percent=Math.round(count/rows.length*100)
- return {count,pending,percent,extras,gaps:rows.filter(a=>!a.length).length,checked}
+ return {count,pending,percent,extras,gaps:rows.filter(a=>!a.length).length,pendingOnly:rows.filter(a=>a.length&&a.every(v=>v===2)).length,checked:checked&&!pending}
+}
+function coverageStatus(s){
+ const {count,pending,gaps,pendingOnly,checked}=summary(s)
+ if(count===sizes[s])return checked?'Complete · verified':pending?'All positions recorded · review needed':'All positions recorded · not verified'
+ const parts=[]
+ if(gaps)parts.push(gaps+(checked?' verified missing':gaps===1?' empty slot · unchecked':' empty slots · unchecked'))
+ if(pendingOnly)parts.push(pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions'))
+ return parts.join(' · ')
 }
 function edition(s,browsing=false,starting=false){
- const {count,pending,percent,extras,gaps,checked}=summary(s)
- return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${starting?sizes[s]+' cards · Choose set →':browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${gaps?gaps+(checked?' missing':' unchecked'):'All slots filled'}${pending?' · '+pending+' pending':''}${extras?' · '+extras+' extra':''} →`}</span></a>`
+ const {count,pending,percent,extras}=summary(s)
+ return `<a href="${fragments[s]}">${artAt(s,s+1)}<span><small>${years[s]} / ${sports[s]} · ${groups[s]}</small><b>${catalog[s]}</b>${starting?sizes[s]+' cards · Choose set →':browsing?sizes[s]+' cards · Open set →':`${count} / ${sizes[s]} owned · ${percent}%<progress aria-label="${catalog[s]} completion" max="${sizes[s]}" value="${count}"></progress>${coverageStatus(s)}${pending?' · '+pending+' pending '+(pending===1?'copy':'copies'):''}${extras?' · '+extras+' extra':''} →`}</span></a>`
 }
 function pendingQueuePage(){
  const region=el('pendingQueue')
