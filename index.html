@@ -211,6 +211,15 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 .inspection .finderScope label{min-width:0;margin:0}
 .inspection .finderScope select{width:100%;min-width:0;min-height:44px;margin:4px 0 0;padding:5px 8px;box-sizing:border-box}
 @media(max-width:440px){.inspection .finderScope>div{grid-template-columns:1fr;gap:5px}}
+
+/* Single-copy inspection: keep the exact review controls within an easy scroll. */
+.inspection.singleInspection fieldset{max-height:min(28dvh,210px);overflow:auto;overscroll-behavior:contain}
+.inspection.singleInspection .recap{font-weight:bold;border-left:4px solid #16513e;padding-left:9px}
+.inspection.singleInspection.tray footer{position:sticky;bottom:0;background:#fffdf5;border-top:1px solid #c4cbbd;padding:8px 0 0}
+@media(max-width:400px){
+ .inspection.singleInspection.tray .source{font-size:13px;line-height:1.35;margin:6px 0;padding:7px 8px}
+ .inspection.singleInspection .recap{font-size:14px;line-height:1.35}
+}
 /* end tray css */
 .detailArt{width:112px;float:left;margin:0 16px 16px 0;box-shadow:0 3px 6px #12342c33}
 #modal .row{clear:both}
@@ -1268,15 +1277,15 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[]}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[],single=false,dismiss}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
- d.className='tray inspection'
+ d.className='tray inspection'+(single?' singleInspection':'')
  d.setAttribute('aria-label',finder?t('Find a card','Karte finden'):t('Pending review','Zuordnung prüfen'))
  document.body.append(d)
  let busy=false,epoch=0,changed=false
  d.oncancel=e=>{if(busy)e.preventDefault()}
- d.onclose=()=>{epoch++;d.remove();if(changed)finish(false)}
+ d.onclose=()=>{epoch++;d.remove();if(changed)finish(false);else dismiss?.()}
  function render(message=''){
   const item=items[0]
   d.innerHTML='<form><small></small><h2></h2><p class="source"></p><p role="status"></p><section></section><p role="alert"></p><footer><button type="submit"></button><button type="button" class="skip"></button><button type="button" class="leave"></button></footer></form>'
@@ -1286,6 +1295,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   $('small').textContent=cross?t('Catalog · fictional','Katalog · fiktiv'):title
   $('h2').textContent=item?t('Identify card','Karte zuordnen')+' · '+items.length+' '+t('left','offen'):t('Ready to verify','Bereit zur Prüfung')
   if(finder)$('h2').textContent=t('Find a card','Karte finden')
+  else if(single)$('h2').textContent=t('Identify one copy','Ein Exemplar zuordnen')
   $('[role=status]').textContent=message
   $('.leave').textContent=t('Close','Schließen')
   $('.leave').onclick=()=>d.close()
@@ -1325,7 +1335,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    input.placeholder=t('Exact code','Exakt')
    ok.textContent=finder?t('Add this copy','Exemplar hinzufügen'):t('Confirm identity','Zuordnung speichern')
   }
-  if(finder&&scopeOptions.length){
+  if((finder||single&&cross)&&scopeOptions.length){
    scopePanel=document.createElement('details')
    scopePanel.className='finderScope'
    const summary=document.createElement('summary')
@@ -1491,12 +1501,13 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
       }
       ok.disabled=false
       note.textContent=candidate.hint||''
-      if(cross){
+      if(cross||single){
        const recap=document.createElement('p')
        recap.className='recap'
-       recap.textContent=candidate.recap||[candidate.release,candidate.label,candidate.finish].join(' · ')
+       recap.textContent=candidate.recap||[candidate.release,candidate.label,candidate.finish].filter(Boolean).join(' · ')
        $('.details').prepend(recap)
       }
+      if(single)d.scrollTop=d.scrollHeight
      }
     }
     choices.scrollTop=0;choices.querySelector('input').focus()
@@ -1513,7 +1524,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    try{
     const warning=await commit(item,selected,{condition,serial:serial?Number(serial):undefined})
     changed=true;items.shift()
-    if(finder){d.close();return}
+    if(finder||single){d.close();return}
     render(warning||t('Copy saved.','Exemplar gespeichert.'))
    }catch{
     changed=true
@@ -1786,10 +1797,12 @@ function reviewPending(first=-1,copy=-1){
  }]:[]))
  if(!items.length)return
  const start=items.findIndex(x=>x.i===first&&x.j===copy)
- if(start>0)items.unshift(...items.splice(start,1))
+ const single=first!==-1&&copy!==-1
+ if(single&&start<0)return
+ if(single){const target=items[start];items.splice(0,items.length,target)}
  let snapshot=JSON.stringify(set)
- inspectPending({title:catalog[s],items,
-  lookup:async ({i})=>[0,1].map(v=>({v,label:v?'Gold foil · numbered /75':'Base · matte, unnumbered',limit:v?75:0,
+ inspectPending({title:catalog[s],items,single,dismiss:single?()=>titleSet.focus():undefined,
+  lookup:async ({i})=>[0,1].map(v=>({v,label:v?'Gold foil · numbered /75':'Base · matte, unnumbered',recap:catalog[s]+' / '+groups[s]+' · #'+code(i)+' · '+(v?'Gold foil /75':'Base'),limit:v?75:0,
    hint:set.rows[i].includes(v)?'Already owned · adds another copy':''})),
   commit:async ({i,j},{v},details)=>{
    if(s!==db.s||current()!==set||set.rows[i][j]!==2||snapshot!==JSON.stringify(set)||
@@ -1799,7 +1812,7 @@ function reviewPending(first=-1,copy=-1){
    snapshot=JSON.stringify(set)
    return repeated?'Saved · serial already in use':undefined
   },
-  finish:ready=>{if(ready&&db.s===s){byStatus(0);verify()}}
+  finish:ready=>{if(ready&&db.s===s){byStatus(0);verify()}else if(single)titleSet.focus()}
  })
 }
 function verify(){
