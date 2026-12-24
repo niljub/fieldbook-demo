@@ -742,6 +742,19 @@ main{padding-bottom:44px}
 #book .shelfScope input{width:20px;min-width:0;height:20px;min-height:0;max-width:20px;padding:0;margin:0;accent-color:#115542;flex:0 0 20px}
 #book .shelfScope span{font-variant-numeric:tabular-nums;font-weight:600;background:#e6e5d7;color:#143e32;padding:2px 7px;border-radius:2px}
 #book #noRelease button{margin:4px 3px 4px 0}
+
+/* Account data: archive first, explicitly separate browser restore and CSV. */
+#profile .recordPrimary{background:#e8eee6;border-top:3px solid #c78d36;padding:16px;margin-top:12px}
+#profile .recordPrimary h3,#profile .recordReview h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0;font:700 17px Archivo,sans-serif}
+#profile .recordPrimary h3 span{color:#455f54;font-size:12px;font-weight:700;letter-spacing:.04em}
+#profile .recordPrimary p,#profile .recordReview p{margin:8px 0 12px;max-width:none;font-size:15px}
+#profile #archive{margin:0;max-width:100%;white-space:normal;text-align:left;min-height:44px;padding:12px 14px}
+#profile .recordPrimary .recordCaution{font-size:13px;color:#365448;line-height:1.45;margin:10px 0 0}
+#profile .recordReview{padding:16px 0;border-bottom:1px solid #abbfb6}
+#profile .recordReview #archiveStatus:empty,#profile .recordReview #archiveFileName:empty{display:none}
+#profile .recordChecklist{margin-top:24px}
+#profile .recordChecklist p{font-size:15px}
+@media(max-width:400px){#profile .recordPrimary{padding:14px}#profile #archive{width:100%}}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -780,8 +793,15 @@ main{padding-bottom:44px}
 <div id="record"></div><section class="profileGrid"><div><h2>Profile &amp; preferences</h2><p>Demo only. This browser holds your collection. Clearing site data removes it. No login or cloud sync.</p>
 <label>Display name<input id="aliasInput" maxlength="32" autocomplete="off"></label>
 <label>Default checklist view<select id="viewPref"><option value="grid">Card grid</option><option value="list">Compact list</option></select></label><button class="cta" id="saveAlias">Save preferences</button><p role="status" id="savedName"></p></div>
-<div><h2>Manage checklists</h2><p>Per-checklist CSV is a position summary (<code>Number,Player,Status,Base,Gold,Pending</code>), not a copy-metadata backup.</p><div id="downloads"></div><button id="archive">Download full collection · JSON</button><p class="caption"><code>fieldbook-local.json</code> is this sampler’s v1 collection archive, including positional copies and note metadata. It is private browser data, not an account backup for the German app. Keep it private.</p>
-<label for="archiveFile">Choose a Fieldbook v1 JSON archive to review</label><input id="archiveFile" type="file" accept="application/json,.json"><p class="caption">Files over 1 MiB are rejected. Choosing a file only opens a preview; nothing changes until you confirm replacement.</p><p id="archiveFileName"></p><p id="archiveStatus" role="status"></p></div></section>
+<div><h2>Collection data</h2>
+<section class="recordPrimary" aria-labelledby="localArchiveHeading"><h3 id="localArchiveHeading">Local collection archive <span>JSON · v1</span></h3>
+<p>Save your sampler’s copies and note metadata before clearing browser data.</p>
+<button class="cta" id="archive">Download full collection · JSON</button>
+<p class="recordCaution">Keep <code>fieldbook-local.json</code> private. For this browser sampler only, not a private server account archive.</p></section>
+<section class="recordReview" aria-labelledby="localReviewHeading"><h3 id="localReviewHeading">Review a local archive</h3>
+<p class="caption">Choose a trusted JSON file (up to 1 MiB) to preview replacement. Nothing changes until you confirm; collections are not merged.</p>
+<label for="archiveFile">Choose a Fieldbook v1 JSON archive to review</label><input id="archiveFile" type="file" accept="application/json,.json"><p id="archiveFileName"></p><p id="archiveStatus" role="status"></p></section>
+<section class="recordChecklist" aria-labelledby="checklistExportHeading"><h2 id="checklistExportHeading">Manage checklists</h2><p>CSV per checklist lists position status and counts, not individual copy metadata.</p><div id="downloads"></div></section></div></section>
 <dialog id="archivePreview" aria-labelledby="archivePreviewTitle"><h2 id="archivePreviewTitle">Review collection replacement</h2><p id="archivePreviewFile"></p><p>Confirmation will replace the sampler’s entire current browser collection in <code>fieldbook1</code>. It will not merge the collections.</p><p>Only restore a trusted backup. Verification flags come from the file. Recheck any sets that have changed.</p><button onclick="archive.click()">Download current collection first</button><p id="archiveCurrent"></p><div id="archiveCounts"></div><p>Display name, default checklist view, checklist view state, bookmarks, and batch drafts are not in the archive and are preserved.</p><p id="archivePreviewStatus" role="alert"></p><div class="buttons"><button id="cancelArchive">Cancel</button><button class="cta" id="replaceArchive" disabled>Replace browser collection</button></div></dialog></main>
 
 <main id="binder" hidden><section class="strip"><a href="#collection">← Collection</a><button onclick="sets()">All checklists</button><button class="cta" onclick="quick()">+ Quick add</button></section>
