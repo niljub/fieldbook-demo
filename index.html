@@ -252,6 +252,10 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 .track:has(i:nth-child(50)){grid-template-columns:repeat(50,1fr);gap:2px}
 .track:has(i:nth-child(50)) i{height:6px;margin:0}
 @media(max-width:420px){.track{gap:1px}.track i{height:9px}}
+
+/* Physical records: separate from clickable checklist and review state. */
+#score .inventoryCounts{font-size:13px;line-height:1.45;margin:6px 0 0;color:#344d41;overflow-wrap:anywhere}
+#score .inventoryCounts span{font-weight:700;color:#15372d;font-variant-numeric:tabular-nums}
 /* binder end */
 nav{height:66px}
 nav strong:before{content:"";display:inline-block;width:17px;height:23px;margin-right:9px;border:2px solid #ffc15a;box-shadow:-4px 3px #ffc15a;transform:skew(-12deg)}
@@ -1063,9 +1067,14 @@ f.options[4].disabled=incomplete && f.selectedIndex!==4
 let {rows,checked}=current(),owned=rows.filter(a=>a.some(x=>x!==2)).length
 season.textContent=years[db.s]+' / '+sports[db.s]+' • Fictional demo'
 titleSet.textContent=catalog[db.s]
-const extras=rows.reduce((n,a)=>n+extra(a),0),remaining=rows.filter(a=>!a.length).length
+// A known occurrence is one physical copy; distinct printing identity is
+// the checklist position plus its exact variant token (not the token alone).
+// Pending records are clues, not identified printings.
+const identified=rows.reduce((n,a)=>n+a.filter(v=>v!==2).length,0)
+const printings=rows.reduce((n,a)=>n+new Set(a.filter(v=>v!==2)).size,0)
+const extras=identified-printings,remaining=rows.filter(a=>!a.length).length
 const pendingCount=rows.flat().filter(v=>v===2).length,pendingOnly=rows.filter(a=>a.length&&a.every(v=>v===2)).length
-score.innerHTML=`<b>${owned} / ${total()} collected <em>${progressPercent(owned,total()).replace("<","&lt;")}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${pendingOnly?'<span>'+pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions')+'</span>':''}${checked?'Verified':'Unverified'}</div>`
+score.innerHTML=`<b>${owned} / ${total()} collected <em>${progressPercent(owned,total()).replace("<","&lt;")}%</em></b><div class=track role=progressbar aria-label="Set completion" aria-valuenow="${owned}" aria-valuemax="${total()}">${rows.map(a=>'<i class="'+({Duplicates:'repeat',Owned:'filled',Pending:'pending',Missing:'gap'}[state(a)]||'')+'"></i>').join('')}</div><p class="inventoryCounts"><span>${identified}</span> identified ${identified===1?'copy':'copies'} · <span>${printings}</span> exact ${printings===1?'printing':'printings'}</p><div class=stats>${pendingCount?`<button onclick="reviewPending()">Review pending · ${pendingCount}</button>`:""}<button onclick="byStatus(2)">${extras} extra ${extras===1?'copy':'copies'}</button><button onclick="byStatus(${checked?4:3})">${remaining} ${checked?'missing':'unchecked'}</button>${pendingOnly?'<span>'+pendingOnly+(pendingOnly===1?' unresolved position':' unresolved positions')+'</span>':''}${checked?'Verified':'Unverified'}</div>`
 view.setAttribute('aria-pressed',String(list))
 cards.className=list?'grid list':'grid';view.textContent=list?'Grid':'List'
 let term=q.value.trim().toLowerCase().replace(/^#/,'')
@@ -1192,7 +1201,7 @@ function copyFields(host,{german=false,condition='',serial,limit,compact=false}=
  return id
 }
 // Framework-independent review tray. The host owns identity, receipts and persistence.
-function reviewTray({title, lookup, commit, german=false, scope=title, incomplete=false, owner}) {
+function reviewTray({title, lookup, commit, german=false, scope=title, incomplete=false, owner, failureMessage}) {
  const t=(a,b)=>german?b:a
  const dialog=document.createElement('dialog')
  dialog.className='tray stackReview'
@@ -1395,7 +1404,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
     try{sessionStorage.setItem(key,JSON.stringify(draft))}catch{}
     note.textContent=err.localStale?t('Collection changed. Close quick add and reload before reviewing again.','Sammlung geändert. Stapel schließen, neu laden und erneut prüfen.'):t('Catalog changed. Review again.','Katalog geändert. Erneut prüfen.')
    }
-   else note.textContent=t('Unable to confirm. Retry this same batch.','Keine Bestätigung. Gleichen Stapel erneut versuchen.')
+   else note.textContent=failureMessage?.(err)||t('Unable to confirm. Retry this same batch.','Keine Bestätigung. Gleichen Stapel erneut versuchen.')
   }finally{
    lines.inert=false;waiting=false;discard.disabled=false;field.readOnly=false;go.disabled=false;nextChoice.disabled=false;get('.cancel').disabled=false
   }
