@@ -940,11 +940,65 @@ main{padding-bottom:44px}
  #mobileScopeFacets select{width:100%;min-width:0;display:block;background:#fffdf6;margin-top:7px;font-size:16px;font-weight:400;letter-spacing:0;min-height:46px;padding-inline:6px}
  #catalogFilterPanel #sportChips button{min-height:44px}
 }
+/* Portable synthetic practice only; no shared private layout changes. */
+#communityPractice{padding-top:27px}
+#communityPractice h1{margin-bottom:20px}
+#communityPractice h2{font-size:clamp(25px,3.8vw,37px);line-height:1.04;margin:0 0 8px}
+#communityPractice h3{margin:8px 0;font:700 19px Archivo,sans-serif;line-height:1.3}
+#communityPractice p{line-height:1.5;margin:8px 0}
+#communityPractice .cpIntro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:end;margin:0 0 25px}
+#communityPractice .cpIntro>div p{max-width:60ch;font-size:17px}
+#communityPractice .cpPracticeNote{border-left:4px solid #b87500;padding:12px 16px;background:#fff0d3;min-width:0}
+#communityPractice .cpPracticeNote p{font-size:14px;margin:5px 0 0}
+#communityPractice .cpSteps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #b2c2b9;border-bottom:3px solid var(--fb-forest);margin:0 0 20px}
+#communityPractice .cpSteps li{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#f1f0e9;border-right:1px solid #b2c2b9;min-width:0;font-weight:700}
+#communityPractice .cpSteps li:last-child{border-right:0}
+#communityPractice .cpSteps li b{font:700 23px Barlow,sans-serif;line-height:1}
+#communityPractice .cpSteps li.cpDone{background:#e2eee4}
+#communityPractice .cpSteps li[aria-current=step]{background:var(--fb-gold);color:var(--fb-ink);box-shadow:inset 0 -3px #a86915}
+#communityPractice .cpDesk{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+#communityPractice .cpWork,#communityPractice .cpLedger{display:block;background:#fffdf8;border:1px solid #b6c4bb;border-top:3px solid var(--fb-ink);padding:20px;min-width:0;overflow-wrap:anywhere}
+#communityPractice .cpWork h2:focus{outline:2px solid #b7511c;outline-offset:3px}
+#communityPractice .cpSource,#communityPractice .cpSlip{background:#f6f5ee;border:1px solid #c5d0c6;padding:14px;margin:14px 0}
+#communityPractice fieldset{margin:14px 0;padding:0;border:0;min-width:0}
+#communityPractice legend{font-weight:700;padding:0;margin:0 0 8px}
+#communityPractice .cpPrinting{display:flex;align-items:center;gap:10px;border:1px solid #aebfb4;background:white;padding:10px;cursor:pointer;margin:8px 0}
+#communityPractice .cpPrinting:has(input:checked){border:2px solid #215e47;padding:9px;background:#e8f0e8}
+#communityPractice .cpPrinting input{width:auto;min-width:auto;height:auto;margin:0;flex:none}
+#communityPractice .cpPrinting span{display:grid;gap:4px;min-width:0;font-weight:normal}
+#communityPractice .cpPrinting b{font:700 24px Barlow,sans-serif;line-height:1}
+#communityPractice .cpPrinting small{font-size:12px;color:#455f54;text-transform:none;letter-spacing:normal}
+#communityPractice .cpChecklist{margin:14px 0 18px}
+#communityPractice .cpChecklist>div{border-bottom:1px solid #c6d1c8;padding:10px 0}
+#communityPractice .cpChecklist dt{font-weight:700}
+#communityPractice .cpChecklist dd{margin:4px 0 0;font-size:13px;color:#455f54}
+#communityPractice .cpRecognition{display:grid;gap:6px;border-left:4px solid var(--fb-gold);background:var(--fb-forest);color:#fffdf4;padding:16px}
+#communityPractice .cpRecognition span{font:700 48px Barlow,sans-serif;line-height:1}
+#communityPractice .cpRecognition small{color:#fffdf4;font-size:12px;letter-spacing:normal;text-transform:none}
+#communityPractice .cpStatus{border-top:1px solid #b2c2b9;padding:12px 0 0;margin-top:22px;font-weight:700}
+#communityPractice .cpAcceptedBox{background:#e1f1e5;border-left:4px solid #296d48;padding:14px;margin:16px 0}
+#communityPractice button{max-width:100%;min-height:44px;white-space:normal}
+#communityPractice button:disabled{background:#e7ebe4;color:#526357;cursor:not-allowed}
+#communityPractice #cpReset{margin-top:8px;background:transparent;border:1px solid #789783;color:var(--fb-ink)}
+#communityPractice .cpExit{margin-top:18px}
+@media(max-width:740px){
+ #communityPractice{padding-top:22px}
+ #communityPractice .cpIntro,#communityPractice .cpDesk{grid-template-columns:1fr;gap:12px}
+ #communityPractice .cpIntro>div p{font-size:16px}
+ #communityPractice .cpSteps li{padding:10px 7px;gap:4px;flex-direction:column;align-items:flex-start;font-size:12px;line-height:1.25}
+ #communityPractice .cpSteps li b{font-size:21px}
+ #communityPractice .cpWork,#communityPractice .cpLedger{padding:14px}
+ #communityPractice .cpSource,#communityPractice .cpSlip{padding:10px}
+ #communityPractice .cpRecognition{grid-template-columns:auto 1fr;align-items:center;gap:7px 12px}
+ #communityPractice .cpRecognition small{grid-column:2}
+ #mast #links{gap:4px}
+ #mast #links a{font-size:clamp(12px,3.4vw,14px)}
+}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
 <a href="#home" class="brand" aria-label="Fieldbook home"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><path fill="#ffbd55" d="M7 3H44L39 11H14L10 41H1ZM17 14H37L32 22H24L23 26H30L25 33H22L21 41H12Z"/></svg>FIELDBOOK</a>
-<div id="links" class="bookNav"><a href="#home">Home</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a></div>
+<div id="links" class="bookNav"><a href="#home">Home</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a><a href="#community">Community</a></div>
 <a href="#account" class="acct"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M3 22a9 9 0 0 1 18 0"/></svg>Account</a>
 </nav></header>
 <main id="home" hidden>
@@ -979,6 +1033,55 @@ main{padding-bottom:44px}
 <div id="catalogFilterPanel" hidden><div id="mobileScopeFacets"></div></div></div>
 <div class="strip"><b id="hitCount" role="status"></b><button id="clearFacets">Reset filters</button></div>
 <div id="hits"></div><button id="moreCards">Show more cards ↓</button></main>
+<main id="communityPractice" hidden aria-labelledby="communityPracticeTitle">
+ <small>Fieldbook / Fictional collector practice</small>
+ <h1 id="communityPracticeTitle">Community</h1>
+ <div class="cpIntro"><div><h2>One more card in the catalog.</h2><p>Help complete a checklist by proposing an exact printing from a reference. See what needs to happen before a contribution earns recognition.</p></div><aside class="cpPracticeNote"><b>Practice only</b><p>No account, no uploads and no changes to your collection. The reviewer and operator are simulations in this browser.</p></aside></div>
+ <ol class="cpSteps" aria-label="Practice stages">
+  <li id="cpStage1" aria-current="step"><b>01</b><span>Propose</span></li>
+  <li id="cpStage2"><b>02</b><span>Independent review</span></li>
+  <li id="cpStage3"><b>03</b><span>Operator application</span></li>
+ </ol>
+ <div class="cpDesk">
+  <section class="cpWork" aria-labelledby="cpStepTitle">
+   <h2 id="cpStepTitle" tabindex="-1">Find the missing printing</h2>
+   <div id="cpPropose">
+    <p>These are two distinct numbers. Which one belongs in the practice checklist?</p>
+    <div class="cpSource"><small>Fictional reference · test source only</small><h3>FIKTIV Sternenliga 1 / Base</h3>
+     <div id="cpProposalForm">
+      <fieldset><legend>Select the exact printed number</legend>
+       <label class="cpPrinting"><input type="radio" name="cpPrint" value="0201"><span><b>#0201</b><strong>FIKTIV Komet 0201</strong><small>FIKTIV FC Nebelmond · Standard / Base</small></span></label>
+       <label class="cpPrinting"><input type="radio" name="cpPrint" value="201"><span><b>#201</b><strong>FIKTIV Komet 201</strong><small>FIKTIV FC Nebelmond · Standard / Base</small></span></label>
+      </fieldset>
+      <button class="cta" id="cpSubmit" type="button" disabled>Submit practice proposal</button>
+     </div>
+    </div>
+   </div>
+   <div id="cpReview" hidden>
+    <div class="cpSlip"><small>Practice proposal · not yet verified</small><h3 id="cpReviewPrinting"></h3><p id="cpReviewSubject"></p><p>Source: fictional reference above. Checklist: practice revision 1.</p></div>
+    <p>In the real workflow, a separate reviewer checks the source, exact printing and checklist version. You cannot approve your own proposal.</p>
+    <button class="cta" type="button" id="cpReviewRun">Run independent review simulation</button>
+   </div>
+   <div id="cpDecision" hidden>
+    <div class="cpSlip"><small>Independent reviewer simulation</small><h3 id="cpReviewResult"></h3><p id="cpReviewReason"></p></div>
+    <div id="cpOperator" hidden><h3>Verified is not published.</h3><p>A separate operator would apply the verified proposal to the exact checklist revision. Until application, recognition remains zero.</p><button class="cta" id="cpApply" type="button">Simulate operator application</button></div>
+    <div id="cpRejected" hidden><p>No catalog entry or recognition was created. Reset the exercise and try the other exact printing.</p></div>
+    <div id="cpAccepted" hidden><div class="cpAcceptedBox"><small>Simulated publication receipt</small><h3 id="cpAcceptedPrinting"></h3><p>Practice checklist revision 2 · one accepted contribution.</p></div><p>This is the end of the simulation. Your actual local collection and catalog have not changed.</p></div>
+   </div>
+   <p id="cpStatus" role="status" class="cpStatus">No proposal yet · 0 practice recognition.</p>
+  </section>
+  <aside class="cpLedger" aria-labelledby="cpLedgerTitle">
+   <h2 id="cpLedgerTitle">Practice checklist</h2>
+   <small id="cpRevision">FIKTIV Sternenliga 1 / Base · revision 1</small>
+   <dl class="cpChecklist"><div><dt>#201 · FIKTIV Komet 201</dt><dd>Already in practice catalog</dd></div><div id="cpNewRow" hidden><dt>#0201 · FIKTIV Komet 0201</dt><dd>Added in simulation</dd></div></dl>
+   <div class="cpRecognition"><span id="cpCredit">0</span><b>Accepted practice contributions</b><small>Not real reputation points</small></div>
+   <p>Recognition is counted only after the simulated operator application.</p>
+   <button id="cpReset" type="button">Reset practice</button>
+  </aside>
+ </div>
+ <p class="cpExit"><a href="#collection">Return to my collection →</a></p>
+</main>
+
 <main hidden id="profile"><small>Local demo / Account</small><h1>Collector profile</h1>
 <div id="record"></div><section class="profileGrid"><div><h2>Profile &amp; preferences</h2><p>Demo only. This browser holds your collection. Clearing site data removes it. No login or cloud sync.</p>
 <label>Display name<input id="aliasInput" maxlength="32" autocomplete="off"></label>
@@ -999,7 +1102,7 @@ main{padding-bottom:44px}
 
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
 <div id=actions><span aria-live="polite" id=result></span><button id="binderMore" type="button" aria-controls="binderMorePanel" aria-expanded="false" hidden>More</button><div id="binderMorePanel"><button onclick="copyList()">Copy visible list</button><button onclick="csv()" aria-label="Export set CSV">CSV</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div></div><button id=reset hidden onclick="byStatus(0)">Clear search and filters</button><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
-<footer id="baseFoot"><div><a href="#home" class="brand">FIELDBOOK</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a><a href="#account">Account &amp; data</a></div><p>Fictional demo · Your collection stays in this browser. Export it before clearing site data.</p></footer>
+<footer id="baseFoot"><div><a href="#home" class="brand">FIELDBOOK</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a><a href="#community">Community</a><a href="#account">Account &amp; data</a></div><p>Fictional demo · Your collection stays in this browser. Export it before clearing site data.</p></footer>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
 /* shared artwork */
@@ -1077,7 +1180,9 @@ function restore(){
  f.selectedIndex=saved?.filter>=0&&saved.filter<6?saved.filter:0
  list=saved?.list??(defaultView()==="list")
 }
+// A direct practice load or reload draws the hidden binder; do not touch its view state.
 function remember(){
+ if(location.hash.split('?')[0]==='#community')return
  try{sessionStorage.setItem(viewKey(),JSON.stringify({term:q.value,filter:f.selectedIndex,list}))}catch{}
 }
 function help(){show('<h2>Your binder</h2><p>Tap + for a Base copy. Open the card for foil, condition and serial details. Use Quick add for a stack.</p><p>Each mark represents a checklist number. Green means collected, gold marks extra copies and rust means pending identification. Gray slots stay unchecked until you verify the set.</p><p>Fictional cards only. Changes stay in this browser.</p>')}
@@ -2086,7 +2191,75 @@ function progressPercent(recorded,total,locale='en-GB'){
  if(rounded===100)return '>99'
  return rounded.toLocaleString(locale)
 }
+// The practice state is intentionally isolated: no db, save, remember,
+// storage, history, file, network, real account or catalog mutation.
+function mountCommunityPractice(root){
+ const get=id=>root.querySelector('#'+id)
+ const proposal=get('cpProposalForm'), choices=[...proposal.querySelectorAll('input[name=cpPrint]')]
+ let phase='propose',printing=''
+ const stages=[get('cpStage1'),get('cpStage2'),get('cpStage3')]
+ function render(focus=false){
+  const step=phase==='propose'?0:phase==='review'||phase==='rejected'?1:2
+  stages.forEach((stage,i)=>{
+   stage.classList.toggle('cpDone',i<step||phase==='accepted')
+   if(i===step&&phase!=='accepted')stage.setAttribute('aria-current','step')
+   else stage.removeAttribute('aria-current')
+  })
+  get('cpPropose').hidden=phase!=='propose'
+  get('cpReview').hidden=phase!=='review'
+  get('cpDecision').hidden=!['verified','rejected','accepted'].includes(phase)
+  get('cpOperator').hidden=phase!=='verified'
+  get('cpRejected').hidden=phase!=='rejected'
+  get('cpAccepted').hidden=phase!=='accepted'
+  get('cpNewRow').hidden=phase!=='accepted'
+  get('cpSubmit').disabled=phase!=='propose'||!choices.some(radio=>radio.checked)
+  get('cpReviewRun').disabled=phase!=='review'
+  get('cpApply').disabled=phase!=='verified'
+  get('cpCredit').textContent=phase==='accepted'?'1':'0'
+  get('cpRevision').textContent='FIKTIV Sternenliga 1 / Base · revision '+(phase==='accepted'?'2':'1')
+  get('cpReviewPrinting').textContent='#'+printing+' · Standard / Base'
+  get('cpReviewSubject').textContent='FIKTIV Komet '+printing+' · FIKTIV FC Nebelmond'
+  get('cpReviewResult').textContent=phase==='rejected'?'Rejected · already listed':'Verified · exact missing printing'
+  get('cpReviewReason').textContent=phase==='rejected'
+   ?'#201 is already in practice revision 1. Leading zeros are part of the identity: #201 is not #0201.'
+   :'The fictional source lists #0201 and practice revision 1 has no matching entry. #0201 is a different printing from #201.'
+  get('cpAcceptedPrinting').textContent='#'+printing+' · FIKTIV Komet '+printing+' · Base'
+  const state={
+   propose:['Find the missing printing','No proposal yet · 0 practice recognition.'],
+   review:['Proposal recorded','Awaiting independent review simulation · 0 practice recognition.'],
+   rejected:['Review rejected the duplicate','Rejected duplicate · 0 practice recognition.'],
+   verified:['Review verified the proposal','Verified but not applied · 0 practice recognition.'],
+   accepted:['Contribution accepted in practice','Simulated application complete · 1 accepted practice contribution.']
+  }[phase]
+  get('cpStepTitle').textContent=state[0]
+  get('cpStatus').textContent=state[1]
+  if(focus)get('cpStepTitle').focus()
+ }
+ function reset(focus=false){
+  phase='propose';printing='';choices.forEach(radio=>{radio.checked=false});render(focus)
+ }
+ choices.forEach(radio=>radio.addEventListener('change',()=>{if(phase==='propose')render()}))
+ get('cpSubmit').addEventListener('click',()=>{
+  const chosen=choices.find(radio=>radio.checked)?.value
+  if(phase!=='propose'||!['0201','201'].includes(chosen))return
+  printing=chosen;phase='review';render(true)
+ })
+ get('cpReviewRun').addEventListener('click',()=>{
+  if(phase!=='review')return
+  phase=printing==='0201'?'verified':'rejected';render(true)
+ })
+ get('cpApply').addEventListener('click',()=>{
+  if(phase!=='verified'||printing!=='0201')return
+  phase='accepted';render(true)
+ })
+ get('cpReset').addEventListener('click',()=>reset(true))
+ reset()
+ return reset
+}
 const el=id=>document.getElementById(id)
+const communityPage=el('communityPractice')
+const resetCommunityPractice=mountCommunityPractice(communityPage)
+let communityWasOpen=false
 const artAt=(s,i)=>jersey(i,s,code(i,s),sampleIdentity(i,s).player,teams[i%6])
 el('fan').innerHTML=[2,5,0].map((s,j)=>artAt(s,[12,5,6][j])).join('')
 el('shelf').innerHTML=[0,5,1].map(s=>`<a href="${fragments[s]}">${artAt(s,4+s)}<span><small>${years[s]} / ${sports[s]}</small><b>${catalog[s]}</b>${sizes[s]} cards →</span></a>`).join('')
@@ -2234,7 +2407,7 @@ function route(){
  firstVisit()
  const [hash,params]=location.hash.split('?')
  const s=fragments.findIndex(h=>hash===h||hash.startsWith(h+'/'))
- const page=s>=0?binder:hash==='#collection'?book:hash==='#catalog'?directory:hash==='#account'?profile:home
+ const page=s>=0?binder:hash==='#collection'?book:hash==='#catalog'?directory:hash==='#account'?profile:hash==='#community'?communityPage:home
  const pendingLink=page===binder&&hash===fragments[s]&&new URLSearchParams(params).get('pending')==='checklist'
  let pendingAvailable=true
  if(pendingLink&&usable){
@@ -2244,8 +2417,11 @@ function route(){
  }
  document.querySelectorAll('dialog[open]').forEach(d=>d.close())
 
- for(const node of [home,directory,profile,binder,book])node.hidden=node!==page
- const active=fieldRoutes[page===binder||page===book?1:page===directory?2:page===profile?3:0].slice(1)
+ for(const node of [home,directory,profile,binder,book,communityPage])node.hidden=node!==page
+ const communityOpen=page===communityPage
+ if(communityOpen!==communityWasOpen)resetCommunityPractice()
+ communityWasOpen=communityOpen
+ const active=communityOpen?'community':fieldRoutes[page===binder||page===book?1:page===directory?2:page===profile?3:0].slice(1)
 
  for(const link of mast.querySelectorAll('a:not(.brand)')){
  if(link.hash==='#'+active)link.setAttribute('aria-current','page')
@@ -2551,6 +2727,8 @@ el('tradeOpen').onclick=()=>tradeSheet({read:async()=>{
 const bookmarkKey=()=>viewKey()+':bookmark'
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 window.addEventListener('pagehide',()=>{
+ // Practice unload/reload never touches the binder bookmark.
+ if(location.hash.split('?')[0]==='#community')return
  const card=Array.from(cards.children).find(el=>el.getBoundingClientRect().bottom>0)
  try{
   if(card&&scrollY>0)sessionStorage.setItem(bookmarkKey(),JSON.stringify({pos:card.dataset.pos,top:card.getBoundingClientRect().top}))
@@ -2558,7 +2736,7 @@ window.addEventListener('pagehide',()=>{
  }catch{}
 })
 restore();draw()
-if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+if(location.hash.split('?')[0]!=='#community'&&performance.getEntriesByType('navigation')[0]?.type==='reload'){
  try{
   const mark=JSON.parse(sessionStorage.getItem(bookmarkKey()))
   const card=mark&&Array.from(cards.children).find(el=>el.dataset.pos===mark.pos)
