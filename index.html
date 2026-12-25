@@ -908,6 +908,25 @@ main{padding-bottom:44px}
  .portableInventory #overview b{font-size:30px}
 }
 @media(max-width:360px){.portableInventory #overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Browser-local catalog: no duplicate controls, desktop stays unchanged. */
+@media(max-width:740px){
+ #directory #catalogFacets:has(+ #catalogMobileFilters:not([hidden])){grid-template-columns:1fr;margin:12px 0}
+ #directory #catalogFacets:has(+ #catalogMobileFilters:not([hidden])) label{grid-column:1}
+ #catalogMobileFilters{margin:0 0 16px}
+ .catalogScopeHeader{display:flex;align-items:stretch;gap:8px}
+ #catalogFilterToggle{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:4px;flex:1;min-width:0;min-height:44px;padding:8px 30px 8px 12px;color:var(--fb-ink);background:#fffdf6;position:relative;font-weight:700}
+ #catalogFilterSummary{font-size:13px;font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+ #catalogFilterToggle::after{content:"";position:absolute;right:13px;top:16px;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+ #catalogFilterToggle[aria-expanded=true]::after{transform:rotate(225deg);top:20px}
+ #catalogScopeClear{min-height:44px;flex:none;padding:8px}
+ #catalogFilterPanel{border-bottom:1px solid #a1aca1;padding-bottom:12px}
+ #mobileScopeFacets{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px}
+ #mobileScopeFacets label{display:block;min-width:0}
+ #mobileScopeFacets label:first-child{display:none}
+ #mobileScopeFacets select{width:100%;min-width:0;display:block;background:#fffdf6;margin-top:7px;font-size:16px;font-weight:400;letter-spacing:0;min-height:46px;padding-inline:6px}
+ #catalogFilterPanel #sportChips button{min-height:44px}
+}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -940,8 +959,11 @@ main{padding-bottom:44px}
 <input type="search" id="releaseFilter" aria-label="Filter collection by release, sport or year" placeholder="Search by set, sport or year"><div id="noRelease" hidden><span id="emptyShelfMessage">No matching releases.</span> <button id="clearBookSearch">Clear search</button> <button id="clearMine" hidden>Show all checklists</button></div><div id="editions"></div></main>
 <main hidden id="directory"><small>Fictional releases / Football (soccer) &amp; more</small><h1>Catalog</h1>
 <div class="switcher"><button id="byCard">Find cards</button><button id="bySet">Browse releases</button></div>
-<div class="chips" id="sportChips"></div><div class="facets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
+<div class="chips" id="sportChips"></div><div class="facets" id="catalogFacets"><label><span id="searchCaption">Card or player</span><input type="search" id="queryCard" placeholder="Number, player or team"></label>
 <label>Sport<select id="sportPick"></select></label><label>Year<select id="yearPick"></select></label><label>Checklist<select id="setPick"></select></label></div>
+<div id="catalogMobileFilters" hidden>
+<div class="catalogScopeHeader"><button id="catalogFilterToggle" type="button" aria-expanded="false" aria-controls="catalogFilterPanel"><span>Catalog filters</span><span id="catalogFilterSummary">Entire catalog</span></button><button id="catalogScopeClear" type="button" hidden>Clear scope</button></div>
+<div id="catalogFilterPanel" hidden><div id="mobileScopeFacets"></div></div></div>
 <div class="strip"><b id="hitCount" role="status"></b><button id="clearFacets">Reset filters</button></div>
 <div id="hits"></div><button id="moreCards">Show more cards ↓</button></main>
 <main hidden id="profile"><small>Local demo / Account</small><h1>Collector profile</h1>
@@ -2018,11 +2040,60 @@ for(const [node,items,label] of [[sportPick,sports,'sports'],[yearPick,years,'ye
  node.add(new Option('All '+label,''))
  for(const v of new Set(items))node.add(new Option(v,v))
 }
+// Keep one set of live scope controls. On narrow Find cards only, move
+// those same nodes after the query into a disclosure; desktop and Browse
+// retain their original direct layout and URL semantics.
+const narrowCatalog=matchMedia("(max-width:740px)")
+const catalogScopeLabels=[sportPick,yearPick,setPick].map(node=>node.parentElement)
+let mobileScope=false, catalogScopeOpen=false
+function syncCatalogScope(){
+ const compact=narrowCatalog.matches&&!browse
+ const active=document.activeElement
+ const scopeFocused=sportChips.contains(active)||catalogScopeLabels.some(node=>node.contains(active))
+ const changed=compact!==mobileScope
+ if(changed){
+  if(compact){
+   if(scopeFocused)catalogScopeOpen=true
+   catalogFilterPanel.prepend(sportChips)
+   mobileScopeFacets.append(...catalogScopeLabels)
+  }else{
+   catalogFacets.before(sportChips)
+   catalogFacets.append(...catalogScopeLabels)
+  }
+  mobileScope=compact
+ }
+ catalogMobileFilters.hidden=!compact
+ catalogFilterPanel.hidden=!compact||!catalogScopeOpen
+ catalogFilterToggle.setAttribute("aria-expanded",String(compact&&catalogScopeOpen))
+ const values=[sportPick.value,yearPick.value,setPick.value].filter(Boolean)
+ catalogFilterSummary.textContent=values.join(" · ")||"Entire catalog"
+ catalogScopeClear.hidden=!values.length
+ clearFacets.textContent=compact?"Reset all":"Reset filters"
+ if(compact)clearFacets.setAttribute("aria-label","Reset query and filters")
+ else clearFacets.removeAttribute("aria-label")
+ if(changed&&scopeFocused&&(!compact||catalogScopeOpen)&&!active.closest("[hidden]"))active.focus({preventScroll:true})
+ else if(changed&&!compact&&(active===catalogFilterToggle||active===catalogScopeClear))queryCard.focus({preventScroll:true})
+}
+catalogFilterToggle.onclick=()=>{catalogScopeOpen=!catalogScopeOpen;syncCatalogScope()}
+catalogScopeClear.onclick=()=>{
+ [sportPick,yearPick,setPick].forEach(node=>node.value='')
+ catalogScopeOpen=false;updateIndex();catalogFilterToggle.focus()
+}
+function closeCatalogScope(event){
+ if(event.key!=="Escape"||!mobileScope||!catalogScopeOpen)return
+ event.preventDefault();catalogScopeOpen=false;syncCatalogScope();catalogFilterToggle.focus()
+}
+catalogFilterToggle.addEventListener("keydown",closeCatalogScope)
+catalogFilterPanel.addEventListener("keydown",closeCatalogScope)
+queryCard.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&mobileScope&&catalogScopeOpen){event.preventDefault();catalogScopeOpen=false;syncCatalogScope()}
+})
+narrowCatalog.addEventListener("change",()=>{if(!directory.hidden)syncCatalogScope()})
 const batchSize=()=>innerWidth<=740?6:12
 let shown=batchSize()
 hits.onclick=e=>{
  const link=e.target.closest('a')
- if(link)history.replaceState({shown,index:[...hits.children].indexOf(link),y:scrollY},'')
+ if(link)history.replaceState({shown,index:[...hits.children].indexOf(link),y:scrollY,catalogScopeOpen:mobileScope&&catalogScopeOpen},'')
 }
 function searchIndex(){
  const term=queryCard.value.trim().toLowerCase().replace(/^#/,'')
@@ -2030,7 +2101,10 @@ function searchIndex(){
  bySet.setAttribute('aria-pressed',String(browse))
  searchCaption.textContent=browse?'Release name':'Card or player'
  queryCard.placeholder=browse?'Search releases':'Number, player or team'
- setPick.parentElement.hidden=browse
+ // An explicit restored checklist in Browse is visible, not a hidden
+ // active scope. Ordinary Browse still starts with checklist cleared.
+ setPick.parentElement.hidden=browse&&!setPick.value
+ syncCatalogScope()
  for(const btn of sportChips.children)btn.setAttribute('aria-pressed',String(btn.value===sportPick.value))
  const matches=[]
  catalog.forEach((name,s)=>{
@@ -2061,7 +2135,7 @@ function updateIndex(){
  searchIndex()
 }
 controls.forEach(n=>n.oninput=updateIndex)
-clearFacets.onclick=()=>{controls.forEach(n=>n.value='');updateIndex();queryCard.focus()}
+clearFacets.onclick=()=>{controls.forEach(n=>n.value='');catalogScopeOpen=false;updateIndex();queryCard.focus()}
 moreCards.onclick=()=>{let start=shown;shown+=batchSize();searchIndex();hits.children[start]?.focus()}
 function defaultView(){try{return localStorage.fieldbookView==='list'?'list':'grid'}catch{return 'grid'}}
 function accountPage(){
@@ -2119,6 +2193,7 @@ function route(){
  shown=history.state?.shown||batchSize()
  const query=new URLSearchParams(params)
  browse=query.get("mode")==="sets"
+ catalogScopeOpen=history.state?.catalogScopeOpen===true
  controls.forEach(n=>n.value=query.get(n.id)||'')
  hitCount.textContent='Searching…'
  try{searchIndex()}catch{hitCount.textContent='Catalog unavailable. Reload to retry.';hits.replaceChildren();moreCards.hidden=true}
@@ -2136,8 +2211,8 @@ function route(){
  }
 }
 let browse=false
-bySet.onclick=()=>{browse=true;setPick.value=queryCard.value='';updateIndex()}
-byCard.onclick=()=>{browse=false;queryCard.value='';updateIndex()}
+bySet.onclick=()=>{browse=true;catalogScopeOpen=false;setPick.value=queryCard.value='';updateIndex()}
+byCard.onclick=()=>{browse=false;catalogScopeOpen=false;queryCard.value='';updateIndex()}
 for(const value of ['',...new Set(sports)]){
  const b=document.createElement('button')
  b.value=value;b.textContent=value||'All sports'
