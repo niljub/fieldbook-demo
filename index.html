@@ -269,6 +269,19 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 /* Native button naming keeps exact player/number/status available for
    keyboard, speech and screen readers; decorative SVG text is not the label. */
 #cards .art .samplerCardAction {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Optional finite #61 comparison; never shown for unrelated printing matches. */
+.inspection .samplePrintingComparison{margin:8px 0 11px;border:1px solid #aeb8a9;background:#f5f0e2}
+.inspection .samplePrintingComparison>summary{min-height:44px;box-sizing:border-box;padding:11px 9px;cursor:pointer;color:#15372d;font-size:14px;font-weight:700}
+.inspection .samplePrintingComparison>summary:focus-visible{outline:2px solid #15372d;outline-offset:2px}
+.inspection .samplePrintingComparison>p{margin:6px 9px 10px;font-size:13px;line-height:1.45;color:#344d41}
+.inspection .sampleComparisonGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 9px}
+.inspection .sampleComparisonGrid figure{margin:0;min-width:0}
+.inspection .sampleComparisonGrid svg{display:block;width:100%;height:auto;max-height:142px}
+.inspection .sampleComparisonGrid figcaption{font-size:12px;line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
+.inspection .sampleComparisonGrid b,.inspection .sampleComparisonGrid span{display:block}
+.inspection .sampleComparisonGrid span{color:#344d41}
+@media(min-width:480px){.inspection .sampleComparisonGrid figcaption{font-size:13px}}
 /* binder end */
 nav{height:66px}
 nav strong:before{content:"";display:inline-block;width:17px;height:23px;margin-right:9px;border:2px solid #ffc15a;box-shadow:-4px 3px #ffc15a;transform:skew(-12deg)}
@@ -1689,7 +1702,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[],single=false,dismiss,owner}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[],single=false,dismiss,owner,comparison}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray inspection'+(single?' singleInspection':'')
@@ -1783,12 +1796,14 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   const coverage=document.createElement('p')
   coverage.className='searchCoverage';coverage.setAttribute('role','status');coverage.hidden=true
   choices.before(coverage)
+  let comparisonPanel
   const nav=document.createElement('div')
   nav.className='pageNav'
   choices.after(nav)
   let selected
   function reset(){
    if(finder)$('.source').hidden=false
+   comparisonPanel?.remove();comparisonPanel=undefined
    nav.replaceChildren();epoch++;selected=undefined;choices.replaceChildren();choices.hidden=true
    coverage.textContent='';coverage.hidden=true
    form.insertBefore(note,$('footer'))
@@ -1879,6 +1894,8 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
     const legend=document.createElement('legend')
     legend.textContent=t('Match the finish','Variante wählen')
     choices.append(legend)
+    comparisonPanel=comparison?.(item,candidates)
+    if(comparisonPanel)choices.before(comparisonPanel)
     if(cross||more||offset)legend.textContent=(offset+1)+'–'+(offset+candidates.length)+' / '+total+t(' variants',' Varianten')
     if(more||offset){
      const link=(name,next)=>{
@@ -2157,6 +2174,37 @@ function quick(){
   }
  })
 }
+// The public sampler has Base/Gold, not the separate Community Base/Pink
+// evidence exercise. Reuse its original TEST graphics as a clearly scoped
+// illustration, never a catalog photo, approval, or automatic choice.
+function samplePrintingComparison(item,candidates){
+ if(![0,1].every(v=>candidates.some(c=>c.s===3&&c.i===60&&c.v===v)))return
+ const panel=document.createElement('details');panel.className='samplePrintingComparison'
+ const summary=document.createElement('summary');summary.textContent='Compare #61 printings · sample artwork'
+ const intro=document.createElement('p');intro.textContent='Meridian Cup · Base checklist. Fictional comparison exercise, not card photos or verified evidence.'
+ const grid=document.createElement('div');grid.className='sampleComparisonGrid'
+ const cards=[
+  {type:'base',label:'Base · matte',description:'Unnumbered. Green frame in this illustration.'},
+  {type:'pink',label:'Gold foil /75',description:'Numbered to 75. Gold frame in this illustration.'},
+  {type:'back',label:'Shared back',description:'Same printed number. Does not distinguish the finish.'}
+ ]
+ for(const card of cards){
+  const figure=document.createElement('figure'),caption=document.createElement('figcaption'),title=document.createElement('b'),description=document.createElement('span')
+  const template=document.querySelector('#ipChoices input[value="'+card.type+'"]').closest('label').querySelector('svg')
+  const svg=template.cloneNode(true)
+  if(card.type==='pink'){
+   const palette={'#95295f':'#8c571a','#5d2343':'#543512','#f9e1eb':'#f3edc8','#c05d8f':'#ca963e'}
+   for(const node of svg.querySelectorAll('[fill],[stroke]'))for(const attr of ['fill','stroke']){
+    const value=node.getAttribute(attr);if(Object.hasOwn(palette,value))node.setAttribute(attr,palette[value])
+   }
+   for(const node of svg.querySelectorAll('text'))if(node.textContent==='61 · PINK')node.textContent='61 · GOLD'
+  }
+  title.textContent=card.label;description.textContent=card.description
+  caption.append(title,description);figure.append(svg,caption);grid.append(figure)
+ }
+ const note=document.createElement('p');note.textContent='Compare the finish on your copy, then choose a printing below. Opening the example never chooses or saves a copy.'
+ panel.append(summary,intro,grid,note);return panel
+}
 function findCard(){
  const snapshot=usable?localStorage.fieldbook1:null
  const releaseKey=s=>fragments[s].split('/')[0]
@@ -2193,7 +2241,7 @@ function findCard(){
    choose(s);q.value=code(i);f.selectedIndex=0
    change('Pending #'+code(i),()=>{const set=current();meta(i)[set.rows[i].length]={description};set.rows[i].push(2);set.checked=false})
   },
-  finder:true,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
+  finder:true,comparison:samplePrintingComparison,title:'All releases',items:[{source:'Search by any clue. Only a confirmed copy is saved.'}],
   lookup:async (_,n,{player,team},offset=0,_snapshot,scope={})=>{
    const results=[]
    const inScope=s=>(!scope.release_id||scope.release_id===releaseKey(s))&&(!scope.kind||scope.kind===groups[s])
@@ -2230,8 +2278,8 @@ function reviewPending(first=-1,copy=-1){
  if(single&&start<0)return
  if(single){const target=items[start];items.splice(0,items.length,target)}
  let snapshot=JSON.stringify(set)
- inspectPending({title:catalog[s],items,single,dismiss:single?()=>titleSet.focus():undefined,
-  lookup:async ({i})=>[0,1].map(v=>({v,label:v?'Gold foil · numbered /75':'Base · matte, unnumbered',recap:catalog[s]+' / '+groups[s]+' · #'+code(i)+' · '+(v?'Gold foil /75':'Base'),limit:v?75:0,
+ inspectPending({title:catalog[s],items,single,comparison:single?samplePrintingComparison:undefined,dismiss:single?()=>titleSet.focus():undefined,
+  lookup:async ({i})=>[0,1].map(v=>({s,i,v,label:v?'Gold foil · numbered /75':'Base · matte, unnumbered',recap:catalog[s]+' / '+groups[s]+' · #'+code(i)+' · '+(v?'Gold foil /75':'Base'),limit:v?75:0,
    hint:set.rows[i].includes(v)?'Already owned · adds another copy':''})),
   commit:async ({i,j},{v},details)=>{
    if(s!==db.s||current()!==set||set.rows[i][j]!==2||snapshot!==JSON.stringify(set)||
