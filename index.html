@@ -994,6 +994,40 @@ main{padding-bottom:44px}
  #mast #links{gap:4px}
  #mast #links a{font-size:clamp(12px,3.4vw,14px)}
 }
+#communityPractice .cpLaneSwitch{display:flex;gap:6px;margin:0 0 20px}
+#communityPractice .cpLaneSwitch button{flex:1;background:#e6ebe4;color:var(--fb-ink);border:1px solid #879e8e}
+#communityPractice .cpLaneSwitch button[aria-pressed=true]{background:var(--fb-forest);color:#fffdf4;border-color:var(--fb-forest);box-shadow:inset 0 -3px var(--fb-gold)}
+#communityPractice .ipTargetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#communityPractice .ipTarget{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid #b6c4bb;background:#fff;padding:9px;min-height:44px;cursor:pointer}
+#communityPractice .ipTarget:has(input:checked),#communityPractice .ipChoice:has(input:checked){outline:2px solid #21634b;outline-offset:-2px;background:#e4efe5}
+#communityPractice .ipTarget input,#communityPractice .ipChoice input{width:auto;min-width:0;height:auto;margin:0;flex:none}
+#communityPractice .ipTarget b{display:block;font:700 22px Barlow,sans-serif}
+#communityPractice .ipTarget span{font-size:13px;font-weight:700;line-height:1.3}
+#communityPractice .ipEvidenceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#communityPractice .ipChoice{display:flex;align-items:flex-start;gap:6px;min-width:0;border:1px solid #b6c4bb;background:#fff;padding:9px;cursor:pointer}
+#communityPractice .ipChoice input{margin-top:5px}
+#communityPractice .ipChoice span{display:grid;gap:5px;min-width:0;flex:1}
+#communityPractice .ipChoice svg{display:block;width:min(100%,112px);height:auto;justify-self:center}
+#communityPractice .ipChoice strong{font:700 16px/1.2 Archivo,sans-serif;color:var(--fb-ink)}
+#communityPractice .ipChoice small{font-size:12px;line-height:1.3;color:#455f54;text-transform:none;letter-spacing:normal}
+#communityPractice .ipReviewPreview{display:flex;align-items:center;gap:15px;padding:12px;border:1px solid #c5d0c6;background:#f6f5ee;margin:15px 0;min-width:0}
+#communityPractice #ipCurrentCard{flex:0 0 92px}
+#communityPractice #ipCurrentCard svg{display:block;width:100%;height:auto}
+#communityPractice #ipOutcome button{margin-top:7px}
+#communityPractice #ipReset{margin-top:8px;background:transparent;border:1px solid #789783;color:var(--fb-ink)}
+@media(max-width:740px){
+ #communityPractice .cpLaneSwitch button{font-size:14px;padding:8px}
+ #communityPractice .ipEvidenceGrid{gap:5px}
+ #communityPractice .ipChoice{padding:7px 5px;gap:5px;flex-direction:column}
+ #communityPractice .ipChoice strong{font-size:13px}
+ #communityPractice .ipChoice small{font-size:11px}
+ #communityPractice .ipChoice svg{width:100%;max-width:90px}
+ #communityPractice .ipReviewPreview{gap:9px;padding:9px}
+ #communityPractice #ipCurrentCard{flex-basis:68px}
+}
+#communityPractice .ipChoice strong{font-style:normal;text-transform:none;letter-spacing:normal}
+#communityPractice .ipChoice strong::before{content:none}
+#communityPractice .ipRequested{background:#fff0d3;border-left:4px solid #b87500}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -1036,7 +1070,9 @@ main{padding-bottom:44px}
 <main id="communityPractice" hidden aria-labelledby="communityPracticeTitle">
  <small>Fieldbook / Fictional collector practice</small>
  <h1 id="communityPracticeTitle">Community</h1>
- <div class="cpIntro"><div><h2>One more card in the catalog.</h2><p>Help complete a checklist by proposing an exact printing from a reference. See what needs to happen before a contribution earns recognition.</p></div><aside class="cpPracticeNote"><b>Practice only</b><p>No account, no uploads and no changes to your collection. The reviewer and operator are simulations in this browser.</p></aside></div>
+ <div class="cpIntro"><div><h2>Improve the catalog together.</h2><p>Practice proposing a missing printing or checking image evidence. See what qualifies for recognition and what needs another look.</p></div><aside class="cpPracticeNote"><b>Practice only</b><p>No account, uploads or changes to your collection. Reviewer and operator actions are simulations in this browser.</p></aside></div>
+ <div class="cpLaneSwitch" role="group" aria-label="Community practice lanes"><button id="cpMetadataTab" type="button" aria-pressed="true" aria-controls="cpMetadataLane">Missing printing</button><button id="cpImageTab" type="button" aria-pressed="false" aria-controls="cpImageLane">Image evidence</button></div>
+ <div id="cpMetadataLane">
  <ol class="cpSteps" aria-label="Practice stages">
   <li id="cpStage1" aria-current="step"><b>01</b><span>Propose</span></li>
   <li id="cpStage2"><b>02</b><span>Independent review</span></li>
@@ -1079,6 +1115,49 @@ main{padding-bottom:44px}
    <button id="cpReset" type="button">Reset practice</button>
   </aside>
  </div>
+ </div>
+ <div id="cpImageLane" hidden>
+ <ol class="cpSteps ipSteps" aria-label="Image practice stages"><li id="ipStage1" aria-current="step"><b>01</b><span>Choose evidence</span></li><li id="ipStage2"><b>02</b><span>Independent review</span></li><li id="ipStage3"><b>03</b><span>Review outcome</span></li></ol>
+ <div class="cpDesk ipDesk">
+  <section class="cpWork" aria-labelledby="ipStepTitle">
+   <h2 id="ipStepTitle" tabindex="-1">Same number, different printing.</h2>
+   <div id="ipChoose">
+    <p>These two fictional #61 printings have different fronts but exactly the same card back. Choose a target, then the image that actually distinguishes it.</p>
+    <fieldset id="ipTargets"><legend>1. Choose the printing to contribute</legend>
+     <div class="ipTargetGrid"><label class="ipTarget"><input type="radio" name="ipTarget" value="base"><span><b>#61</b> Standard · Base</span></label><label class="ipTarget"><input type="radio" name="ipTarget" value="pink"><span><b>#61</b> Pink /75</span></label></div>
+    </fieldset>
+    <fieldset id="ipChoices"><legend>2. Choose the visible evidence</legend>
+     <div class="ipEvidenceGrid">
+      <label class="ipChoice"><input type="radio" name="ipEvidence" value="base"><span>
+       <svg viewBox="0 0 100 142" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="98" height="140" rx="3" fill="#204b3c" stroke="#10352e" stroke-width="2"/><rect x="7" y="7" width="86" height="128" rx="2" fill="#f3edc8"/><path d="M7 39 93 71V99L7 67Z" fill="#44866b"/><rect x="14" y="14" width="72" height="17" rx="1" fill="#204b3c"/><text x="50" y="26" text-anchor="middle" fill="#fffdf4" font-family="sans-serif" font-size="10" font-weight="800">TEST FRONT</text><circle cx="50" cy="69" r="22" fill="#204b3c" stroke="#f3edc8" stroke-width="3"/><path d="M37 69h26M50 56v26" stroke="#f3edc8" stroke-width="4"/><text x="50" y="115" text-anchor="middle" fill="#10352e" font-family="sans-serif" font-size="16" font-weight="800">61 · BASE</text><text x="50" y="127" text-anchor="middle" fill="#10352e" font-family="sans-serif" font-size="8" font-weight="600">FICTIONAL</text></svg>
+       <strong>Base front</strong><small>Green frame · base label</small></span></label>
+      <label class="ipChoice"><input type="radio" name="ipEvidence" value="pink"><span>
+       <svg viewBox="0 0 100 142" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="98" height="140" rx="3" fill="#95295f" stroke="#5d2343" stroke-width="2"/><rect x="7" y="7" width="86" height="128" rx="2" fill="#f9e1eb"/><path d="M7 39 93 71V99L7 67Z" fill="#c05d8f"/><rect x="14" y="14" width="72" height="17" rx="1" fill="#95295f"/><text x="50" y="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="10" font-weight="800">TEST FRONT</text><circle cx="50" cy="69" r="22" fill="#95295f" stroke="#f9e1eb" stroke-width="3"/><path d="M37 69h26M50 56v26" stroke="#f9e1eb" stroke-width="4"/><text x="50" y="115" text-anchor="middle" fill="#5d2343" font-family="sans-serif" font-size="15" font-weight="800">61 · PINK</text><text x="50" y="127" text-anchor="middle" fill="#5d2343" font-family="sans-serif" font-size="9" font-weight="700">/75 · FICTIONAL</text></svg>
+       <strong>Pink front</strong><small>Pink frame · /75 label</small></span></label>
+      <label class="ipChoice"><input type="radio" name="ipEvidence" value="back"><span>
+       <svg viewBox="0 0 100 142" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="98" height="140" rx="3" fill="#203f47" stroke="#172c33" stroke-width="2"/><rect x="8" y="8" width="84" height="126" rx="1" fill="#203f47" stroke="#ead7a4" stroke-width="2"/><text x="50" y="26" text-anchor="middle" fill="#ffedbf" font-family="sans-serif" font-size="11" font-weight="800">TEST BACK</text><rect x="17" y="39" width="66" height="6" fill="#ead7a4"/><rect x="17" y="51" width="51" height="4" fill="#a5b8b0"/><rect x="17" y="59" width="66" height="4" fill="#a5b8b0"/><rect x="17" y="67" width="59" height="4" fill="#a5b8b0"/><text x="50" y="104" text-anchor="middle" fill="#ffedbf" font-family="sans-serif" font-size="27" font-weight="800">61</text><text x="50" y="124" text-anchor="middle" fill="#ffedbf" font-family="sans-serif" font-size="8" font-weight="600">FICTIONAL</text></svg>
+       <strong>Shared back</strong><small>Identical for both</small></span></label>
+     </div>
+    </fieldset>
+    <button class="cta" id="ipSubmit" type="button" disabled>Submit image evidence in practice</button>
+   </div>
+   <div id="ipReview" hidden>
+    <div class="ipReviewPreview"><div id="ipCurrentCard" aria-hidden="true"></div><div><small>Practice submission</small><h3 id="ipReviewTarget"></h3><p id="ipReviewEvidence"></p></div></div>
+    <div id="ipPending"><p>A separate reviewer checks the visible distinguishing details and the exact printing. The printed number alone is not enough.</p><button class="cta" type="button" id="ipReviewRun">Run independent image review simulation</button></div>
+    <div id="ipOutcome" class="cpSlip" hidden><small>Simulated review outcome</small><h3 id="ipResult"></h3><p id="ipReason"></p><button id="ipAgain" class="cta" type="button">Review another image</button></div>
+   </div>
+   <p id="ipStatus" role="status" class="cpStatus">No image submitted · 0 practice verified images.</p>
+  </section>
+  <aside class="cpLedger" aria-labelledby="ipLedgerTitle">
+   <h2 id="ipLedgerTitle">Image coverage</h2><small>Fictional #61 printings only</small>
+   <dl class="cpChecklist"><div><dt>#61 · Standard / Base</dt><dd id="ipBaseCoverage">No verified front</dd></div><div><dt>#61 · Pink /75</dt><dd id="ipPinkCoverage">No verified front</dd></div></dl>
+   <div class="cpRecognition"><span id="ipCredit">0</span><b>Verified images in this practice</b><small>Not real reputation points</small></div>
+   <p>A shared back earns zero image recognition. Each exact printing can count at most once in this simulation.</p>
+   <button id="ipReset" type="button">Reset image practice</button>
+  </aside>
+ </div>
+</div>
+
  <p class="cpExit"><a href="#collection">Return to my collection →</a></p>
 </main>
 
@@ -2191,9 +2270,73 @@ function progressPercent(recorded,total,locale='en-GB'){
  if(rounded===100)return '>99'
  return rounded.toLocaleString(locale)
 }
+// Fixed fictional references only: no file input, network, private identity, storage or collector writes.
+function mountImagePractice(root){
+ const get=id=>root.querySelector('#'+id)
+ const targets=[...root.querySelectorAll('input[name=ipTarget]')]
+ const evidence=[...root.querySelectorAll('input[name=ipEvidence]')]
+ const stages=[get('ipStage1'),get('ipStage2'),get('ipStage3')]
+ const labels={base:'#61 · Standard / Base',pink:'#61 · Pink /75'}
+ const evidenceLabels={base:'Base front · green frame and base label',pink:'Pink front · pink frame and /75 label',back:'Shared card back · identical for both printings'}
+ let phase='choose',target='',chosen='',outcome=''
+ const approved=new Set()
+ function render(focus=false){
+  const step=phase==='choose'?0:phase==='review'?1:2
+  stages.forEach((stage,i)=>{stage.classList.toggle('cpDone',i<step||phase==='outcome');if(i===step&&phase!=='outcome')stage.setAttribute('aria-current','step');else stage.removeAttribute('aria-current')})
+  get('ipChoose').hidden=phase!=='choose'
+  get('ipReview').hidden=phase==='choose'
+  get('ipPending').hidden=phase!=='review'
+  get('ipOutcome').hidden=phase!=='outcome'
+  get('ipSubmit').disabled=phase!=='choose'||!target||!chosen
+  get('ipReviewRun').disabled=phase!=='review'
+  get('ipAgain').disabled=phase!=='outcome'
+  get('ipCredit').textContent=String(approved.size)
+  get('ipBaseCoverage').textContent=approved.has('base')?'Verified front in practice':'No verified front'
+  get('ipPinkCoverage').textContent=approved.has('pink')?'Verified front in practice':'No verified front'
+  get('ipStepTitle').textContent=phase==='choose'?'Same number, different printing.':phase==='review'?'Review the exact printing':'Image review complete'
+  get('ipReviewTarget').textContent=labels[target]||''
+  get('ipReviewEvidence').textContent=evidenceLabels[chosen]||''
+  const state={
+   request:['Distinguishing evidence requested',chosen==='back'?'This is the same back for both #61 printings. It cannot prove the variant. Request a matching front or independent factual evidence.':'The selected front is a different exact printing. Request the correct variant-specific front.','No additional verified image.'],
+   approved:['Matching front verified','The fictional front visibly matches the selected exact printing. This review adds one simulated verified image.','Matching front approved.'],
+   duplicate:['Printing already covered','The same exact printing already has a verified front in this practice. Reviewing it again adds no recognition.','No additional verified image.']
+  }[outcome]
+  if(state){get('ipResult').textContent=state[0];get('ipReason').textContent=state[1];get('ipOutcome').classList.toggle('cpAcceptedBox',outcome==='approved');get('ipOutcome').classList.toggle('ipRequested',outcome==='request')}
+  const count=approved.size+' practice verified image'+(approved.size===1?'':'s')+'.'
+  get('ipStatus').textContent=(phase==='choose'?'Choose exact evidence. ':phase==='review'?'Awaiting independent image review. ':state[2]+' ')+count
+  if(focus)get('ipStepTitle').focus()
+ }
+ function attempt(focus=false,clearTarget=false){
+  phase='choose';chosen='';outcome='';if(clearTarget)target=''
+  targets.forEach(radio=>{radio.checked=radio.value===target})
+  evidence.forEach(radio=>{radio.checked=false})
+  get('ipCurrentCard').replaceChildren()
+  render(focus)
+ }
+ function reset(focus=false){approved.clear();attempt(focus,true)}
+ targets.forEach(radio=>radio.addEventListener('change',()=>{if(phase==='choose'){target=radio.value;render()}}))
+ evidence.forEach(radio=>radio.addEventListener('change',()=>{if(phase==='choose'){chosen=radio.value;render()}}))
+ get('ipSubmit').addEventListener('click',()=>{
+  if(phase!=='choose'||!Object.hasOwn(labels,target)||!Object.hasOwn(evidenceLabels,chosen))return
+  const mockup=evidence.find(radio=>radio.value===chosen).closest('label').querySelector('svg')
+  get('ipCurrentCard').replaceChildren(mockup.cloneNode(true))
+  phase='review';render(true)
+ })
+ get('ipReviewRun').addEventListener('click',()=>{
+  if(phase!=='review')return
+  if(chosen!==target)outcome='request'
+  else if(approved.has(target))outcome='duplicate'
+  else{approved.add(target);outcome='approved'}
+  phase='outcome';render(true)
+ })
+ get('ipAgain').addEventListener('click',()=>{if(phase==='outcome')attempt(true)})
+ get('ipReset').addEventListener('click',()=>reset(true))
+ reset()
+ return reset
+}
 // The practice state is intentionally isolated: no db, save, remember,
 // storage, history, file, network, real account or catalog mutation.
-function mountCommunityPractice(root){
+function mountMetadataPractice(root){
  const get=id=>root.querySelector('#'+id)
  const proposal=get('cpProposalForm'), choices=[...proposal.querySelectorAll('input[name=cpPrint]')]
  let phase='propose',printing=''
@@ -2255,6 +2398,18 @@ function mountCommunityPractice(root){
  get('cpReset').addEventListener('click',()=>reset(true))
  reset()
  return reset
+}
+
+// Independent, volatile exercises. Switching lanes does not combine recognition;
+// a route exit or reload resets both and returns to the established metadata entry.
+function mountCommunityPractice(root){
+ const metadata=mountMetadataPractice(root),image=mountImagePractice(root)
+ const tabs=[root.querySelector('#cpMetadataTab'),root.querySelector('#cpImageTab')]
+ const lanes=[root.querySelector('#cpMetadataLane'),root.querySelector('#cpImageLane')]
+ function show(index){tabs.forEach((tab,i)=>{tab.setAttribute('aria-pressed',String(i===index));lanes[i].hidden=i!==index})}
+ tabs.forEach((tab,i)=>tab.addEventListener('click',()=>show(i)))
+ function reset(){metadata();image();show(0)}
+ reset();return reset
 }
 const el=id=>document.getElementById(id)
 const communityPage=el('communityPractice')
