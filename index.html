@@ -1190,10 +1190,14 @@ function refreshExternal(forceNotice=false){
   return
  }
  db.sets=latest.sets
- draw()
- if(!book.hidden)libraryPage()
- if(!directory.hidden)searchIndex()
- if(!profile.hidden)accountPage()
+ // The hidden binder still holds its prior view controls. Drawing it while
+ // editing Account would write them over explicitly saved view preferences.
+ if(!profile.hidden)refreshAccountInventory()
+ else{
+  draw()
+  if(!book.hidden)libraryPage()
+  if(!directory.hidden)searchIndex()
+ }
  startEmpty.hidden=true
  if(showing)modal.querySelector('.query input').oninput()
  if(stale||forceNotice){
@@ -2185,14 +2189,15 @@ controls.forEach(n=>n.oninput=updateIndex)
 clearFacets.onclick=()=>{controls.forEach(n=>n.value='');catalogScopeOpen=false;updateIndex();queryCard.focus()}
 moreCards.onclick=()=>{let start=shown;shown+=batchSize();searchIndex();hits.children[start]?.focus()}
 function defaultView(){try{return localStorage.fieldbookView==='list'?'list':'grid'}catch{return 'grid'}}
-function accountPage(){
- let name='Guest collector'
- try{name=localStorage.fieldbookName||name}catch{}
- record.innerHTML='<div class="portableCollector"><small>Local collector</small><h2 id="nickname"></h2></div><div class="portableInventory"><div id="overview"></div><p class="portableInventoryNote">Physical copies include extras and unresolved copies. Each identified printing counts once per checklist position.</p></div>'
+function savedCollectorName(){
+ try{return localStorage.fieldbookName||'Guest collector'}catch{return 'Guest collector'}
+}
+// Inventory events must not reinitialize a user's preference form or replace
+// unrelated download controls while they are focused.
+function refreshAccountInventory(){
+ const name=savedCollectorName()
+ if(!el('overview'))record.innerHTML='<div class="portableCollector"><small>Local collector</small><h2 id="nickname"></h2></div><div class="portableInventory"><div id="overview"></div><p class="portableInventoryNote">Physical copies include extras and unresolved copies. Each identified printing counts once per checklist position.</p></div>'
  el('nickname').textContent=name
- viewPref.value=defaultView()
- aliasInput.value=name
- savedName.textContent=''
  // In this fictional sampler, printing identity is (checklist, position,
  // known variant token). Counting the same finish across positions or
  // checklists only once would understate inventory. Pending is not a printing.
@@ -2203,8 +2208,21 @@ function accountPage(){
   printings+=new Set(known).size;positions+=Number(known.length>0)
  }
  el('overview').innerHTML=[[physical,'Physical copies'],[printings,'Distinct printings'],[positions,'Recorded positions'],[identified-printings,'Extra copies'],[physical-identified,'Unresolved copies']].map(([v,label])=>`<span><b>${v}</b>${label}</span>`).join('')
+ return name
+}
+function accountPage(){
+ const name=refreshAccountInventory()
+ viewPref.value=defaultView()
+ aliasInput.value=name
+ savedName.textContent=''
  downloads.innerHTML=catalog.map((name,s)=>`<div><a href="${fragments[s]}">${name} →</a><button aria-label="Download ${name} CSV" onclick="csv(${s})">CSV</button></div>`).join('')
 }
+function preferenceDraftChanged(){
+ const dirty=aliasInput.value.trim()!==savedCollectorName()||viewPref.value!==defaultView()
+ savedName.textContent=dirty?'Unsaved changes.':''
+}
+aliasInput.addEventListener('input',preferenceDraftChanged)
+viewPref.addEventListener('change',preferenceDraftChanged)
 saveAlias.onclick=()=>{try{localStorage.fieldbookName=aliasInput.value.trim();localStorage.fieldbookView=viewPref.value
  catalog.forEach((_,i)=>{const key='fieldbook:view:'+i;const pref=JSON.parse(sessionStorage.getItem(key)||'{}');sessionStorage.setItem(key,JSON.stringify({...pref,list:viewPref.value==='list'}))})
  accountPage();savedName.textContent='Saved on this device.'}catch{savedName.textContent='Browser storage unavailable.'}}
@@ -2485,7 +2503,7 @@ replaceArchive.onclick=()=>{
  try{localStorage.setItem('fieldbook1',JSON.stringify(pending.candidate.collection))}catch{archivePreviewStatus.textContent='Collection was not replaced because the browser storage write failed. Live collection data is unchanged.';return}
  db=pending.candidate.collection
  pendingArchive=undefined;replaceArchive.disabled=true;archivePreview.close();archiveFile.value=''
- accountPage()
+ refreshAccountInventory()
  archiveStatus.textContent='Collection replaced in fieldbook1. Preferences, checklist view state, bookmarks, and batch drafts were preserved.'
 }
 
