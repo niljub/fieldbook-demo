@@ -892,6 +892,22 @@ main{padding-bottom:44px}
   .practiceProof .practiceMeter > p:first-child span{grid-row:2;grid-column:1/-1;}
   .practicePercent{grid-column:2;grid-row:1;}
 }
+
+/* Only the browser-local sampler uses these classes; the private profile
+   has its own responsive inventory strip. */
+#record .portableCollector{flex:0 1 300px;margin-right:0}
+#record .portableCollector h2{font-size:clamp(25px,3vw,36px);line-height:1.06;margin:6px 0 0}
+#record .portableInventory{flex:1 1 510px;margin-right:0;min-width:0}
+.portableInventory #overview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:12px}
+.portableInventory #overview b{font-size:36px}
+.portableInventory #overview span{line-height:1.2}
+.portableInventoryNote{font-size:13px;line-height:1.45;margin:12px 0 0;color:#fffdf3}
+@media(max-width:740px){
+ #record .portableCollector{flex:0 1 auto;width:100%}
+ .portableInventory #overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+ .portableInventory #overview b{font-size:30px}
+}
+@media(max-width:360px){.portableInventory #overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -2051,13 +2067,21 @@ function defaultView(){try{return localStorage.fieldbookView==='list'?'list':'gr
 function accountPage(){
  let name='Guest collector'
  try{name=localStorage.fieldbookName||name}catch{}
- record.innerHTML='<div><small>Local collector</small><h2 id="nickname"></h2></div><div id="overview"></div>'
+ record.innerHTML='<div class="portableCollector"><small>Local collector</small><h2 id="nickname"></h2></div><div class="portableInventory"><div id="overview"></div><p class="portableInventoryNote">Physical copies include extras and unresolved copies. Each identified printing counts once per checklist position.</p></div>'
  el('nickname').textContent=name
  viewPref.value=defaultView()
  aliasInput.value=name
  savedName.textContent=''
- const rows=db.sets.flatMap(set=>set.rows)
- el('overview').innerHTML=[[rows.flat().length,'Copies'],[rows.filter(a=>a.some(v=>v!==2)).length,'Positions owned'],[rows.reduce((n,a)=>n+extra(a),0),'Extras'],[rows.flat().filter(v=>v===2).length,'Pending']].map(([v,label])=>`<span><b>${v}</b>${label}</span>`).join('')
+ // In this fictional sampler, printing identity is (checklist, position,
+ // known variant token). Counting the same finish across positions or
+ // checklists only once would understate inventory. Pending is not a printing.
+ let physical=0,identified=0,printings=0,positions=0
+ for(const set of db.sets)for(const row of set.rows){
+  const known=row.filter(v=>v!==2)
+  physical+=row.length;identified+=known.length
+  printings+=new Set(known).size;positions+=Number(known.length>0)
+ }
+ el('overview').innerHTML=[[physical,'Physical copies'],[printings,'Distinct printings'],[positions,'Recorded positions'],[identified-printings,'Extra copies'],[physical-identified,'Unresolved copies']].map(([v,label])=>`<span><b>${v}</b>${label}</span>`).join('')
  downloads.innerHTML=catalog.map((name,s)=>`<div><a href="${fragments[s]}">${name} →</a><button aria-label="Download ${name} CSV" onclick="csv(${s})">CSV</button></div>`).join('')
 }
 saveAlias.onclick=()=>{try{localStorage.fieldbookName=aliasInput.value.trim();localStorage.fieldbookView=viewPref.value
