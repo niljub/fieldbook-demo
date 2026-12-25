@@ -256,6 +256,15 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
 /* Physical records: separate from clickable checklist and review state. */
 #score .inventoryCounts{font-size:13px;line-height:1.45;margin:6px 0 0;color:#344d41;overflow-wrap:anywhere}
 #score .inventoryCounts span{font-weight:700;color:#15372d;font-variant-numeric:tabular-nums}
+
+/* Browser-local checklist secondary actions; private React has different IDs. */
+#binderMorePanel{display:contents}
+@media(max-width:520px){
+ #actions #binderMore{margin:0;min-width:55px;text-decoration:none;border:1px solid #a1aca1;border-radius:4px;padding:0 10px;font-weight:700}
+ #actions #reset{margin:0;min-height:44px;border:1px solid #a1aca1;border-radius:4px;text-decoration:none;padding:0 8px}
+ #actions #binderMorePanel{display:flex;flex:0 0 100%;justify-content:flex-end;gap:6px;border-top:1px solid #a1aca1}
+ #actions #binderMorePanel button:first-of-type{margin:0}
+}
 /* binder end */
 nav{height:66px}
 nav strong:before{content:"";display:inline-block;width:17px;height:23px;margin-right:9px;border:2px solid #ffc15a;box-shadow:-4px 3px #ffc15a;transform:skew(-12deg)}
@@ -985,7 +994,7 @@ main{padding-bottom:44px}
 <!-- end shell html --><p id=storage role=alert hidden></p><section class=row><div><small id=season></small><h1 tabindex="-1" id=titleSet></h1></div><div id=score></div></section>
 
 <div class="tools row"><input id=q type=search placeholder="Search player, team or # number" aria-label="Find cards" oninput="draw()"><select id=f aria-label="Show cards" onchange="draw()"><option>All cards</option><option>Owned</option><option>Duplicates</option><option>Unchecked</option><option>Missing</option><option>Pending</option></select><button id=view onclick="list=!list;draw()">List</button><button onclick="verify()">Verify set</button></div>
-<div id=actions><span aria-live="polite" id=result></span><button onclick="copyList()">Copy visible list</button><button onclick="csv()" aria-label="Export set CSV">CSV</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div><button id=reset hidden onclick="byStatus(0)">Clear search and filters</button><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
+<div id=actions><span aria-live="polite" id=result></span><button id="binderMore" type="button" aria-controls="binderMorePanel" aria-expanded="false" hidden>More</button><div id="binderMorePanel"><button onclick="copyList()">Copy visible list</button><button onclick="csv()" aria-label="Export set CSV">CSV</button><button aria-label="Guide to collecting" onclick="help()">Guide</button></div></div><button id=reset hidden onclick="byStatus(0)">Clear search and filters</button><section id=cards class=grid></section><footer class=row><button onclick="csv()">Export checklist CSV</button><small>Fictional demo · Saved in this browser only</small></footer></main>
 <footer id="baseFoot"><div><a href="#home" class="brand">FIELDBOOK</a><a href="#collection">Collection</a><a href="#catalog">Catalog</a><a href="#account">Account &amp; data</a></div><p>Fictional demo · Your collection stays in this browser. Export it before clearing site data.</p></footer>
 <dialog id=modal aria-label="Fieldbook"></dialog><div id=toast role=status></div>
 <script>
@@ -1091,6 +1100,44 @@ function copyList(){
   return lines.length?[years[s]+' · '+catalog[s]+' / '+groups[s],status+' · Fictional demo',...lines].join('\n'):''
  }})
 }
+// The same checklist actions remain direct on desktop. Narrow screens
+// keep status and one-tap query/filter recovery beside the card list, and
+// place secondary actions in one keyboard-accessible disclosure.
+const narrowBinderActions=matchMedia("(max-width:520px)")
+let binderMoreOpen=false,binderCompactActions=false
+function syncBinderActions(){
+ const compact=narrowBinderActions.matches,active=document.activeElement
+ const changed=compact!==binderCompactActions
+ const filtering=!!q.value||f.selectedIndex!==0
+ const moreFocused=binderMorePanel.contains(active)
+ if(changed){
+  if(compact){
+   if(moreFocused)binderMoreOpen=true
+   actions.insertBefore(reset,binderMore)
+  }else actions.after(reset)
+  binderCompactActions=compact
+ }
+ binderMore.hidden=!compact
+ binderMorePanel.hidden=compact&&!binderMoreOpen
+ binderMore.setAttribute("aria-expanded",String(compact&&binderMoreOpen))
+ reset.hidden=compact?!filtering:!!cards.childElementCount
+ if(compact){
+  reset.textContent=q.value&&f.selectedIndex?"Clear both":q.value?"Clear search":"Clear filter"
+  reset.setAttribute("aria-label","Clear search and filters")
+ }else{
+  reset.textContent="Clear search and filters";reset.removeAttribute("aria-label")
+ }
+ if(changed&&active===binderMore&&!compact)binderMorePanel.querySelector("button").focus({preventScroll:true})
+ else if(changed&&active===reset){(reset.hidden?f:reset).focus({preventScroll:true})}
+}
+binderMore.onclick=()=>{binderMoreOpen=!binderMoreOpen;syncBinderActions()}
+function closeBinderMore(event){
+ if(event.key!=="Escape"||!binderCompactActions||!binderMoreOpen)return
+ event.preventDefault();binderMoreOpen=false;syncBinderActions();binderMore.focus()
+}
+binderMore.addEventListener("keydown",closeBinderMore)
+binderMorePanel.addEventListener("keydown",closeBinderMore)
+narrowBinderActions.addEventListener("change",()=>{if(!binder.hidden)syncBinderActions()})
 function draw(){
 remember()
 const prior=document.activeElement.closest('article')
@@ -1122,8 +1169,8 @@ if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pendi
 return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}, #${code(i)}, ${teams[i%6]}, ${st}" onclick="detail(${i})">${list?'<small>#'+code(i)+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
 }).join('')
 const count=cards.childElementCount
-reset.hidden=!!count
 result.textContent=count?count+(count===1?' card':' cards'):f.selectedIndex===4&&!checked?'Verify your set to see missing cards.':q.value?'No matching cards.':f.value==='Missing'?'No missing cards.':f.value==='Duplicates'?'No extra copies.':'No cards in this view.'
+syncBinderActions()
 if(prior){
  const next=cards.querySelector('[data-pos="'+position+'"]')||cards.children[Math.min(oldIndex,count-1)]
  ;(next?.querySelector(kind)||reset).focus()
@@ -1194,7 +1241,7 @@ function sets(){
  modal.scrollTop=0
 }
 modal.addEventListener('close',()=>modal.classList.remove('library'))
-function choose(s,routed=false,persist=true){if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
+function choose(s,routed=false,persist=true){binderMoreOpen=false;if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
 function change(msg,fn){
  if(modal.open&&!modal.classList.contains('library')&&usable&&modalStorage!==localStorage.fieldbook1){refreshExternal(true);return false}
  const origin=modal.open?modal.dataset.origin:null,s=db.s,prev=structuredClone(current())
