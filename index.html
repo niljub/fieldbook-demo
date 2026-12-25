@@ -1245,7 +1245,7 @@ function sets(){
  modal.scrollTop=0
 }
 modal.addEventListener('close',()=>modal.classList.remove('library'))
-function choose(s,routed=false,persist=true){binderMoreOpen=false;if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,db.s,...(db.recent||[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
+function choose(s,routed=false,persist=true){binderMoreOpen=false;if(!routed&&location.hash!==fragments[s])history.pushState(null,'',fragments[s]);db.recent=[...new Set([s,...(Array.isArray(db.recent)?db.recent:[])])].slice(0,sizes.length);db.s=s;restore();if(persist)save();modal.close();toast.innerHTML='';draw();titleSet.focus();scrollTo(0,0)}
 function change(msg,fn){
  if(modal.open&&!modal.classList.contains('library')&&usable&&modalStorage!==localStorage.fieldbook1){refreshExternal(true);return false}
  const origin=modal.open?modal.dataset.origin:null,s=db.s,prev=structuredClone(current())
@@ -2338,7 +2338,8 @@ function pendingQueuePage(){
 }
 function libraryPage(){
  pendingQueuePage()
- const ids=[...new Set([db.s,...(db.recent||[]),...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
+ const recents=Array.isArray(db.recent)?db.recent:[]
+ const ids=[...new Set([db.s,...recents,...catalog.keys()])].filter(i=>Number.isInteger(i)&&catalog[i])
  const tracked=i=>db.sets[i].checked||db.sets[i].rows.some(a=>a.length)
  const trackedCount=ids.filter(tracked).length
  const empty=trackedCount===0
@@ -2349,7 +2350,12 @@ function libraryPage(){
  sortBook.hidden=empty
  el('book').querySelector('.strip h2').textContent=empty?'Choose a release':mine.checked?'My checklists':'All checklists'
  if(empty)resumeSet.innerHTML='<div><small>Your first card</small><h2>Which set is it from?</h2>Choose a release below, then tap + on a card or use Quick add for a stack.</div><a class="cta" href="#catalog">Find by number →</a>'
- else resumeSet.innerHTML=`<div><small>${empty?'Your first checklist':'Last opened'}</small><h2>${catalog[db.s]}</h2>${empty?'Choose a set below or add your first stack here.':''}</div><a href="${fragments[db.s]}">Open binder →</a><a class="cta" href="${fragments[db.s]}/quick">+ Quick add</a>`
+ else {
+  // The default/imported selected set is not proof of a real binder visit.
+  const lastOpened=recents.find(i=>Number.isInteger(i)&&catalog[i])
+  const resume=lastOpened??ids.filter(tracked).sort((a,b)=>summary(b).count-summary(a).count||db.sets[b].rows.flat().length-db.sets[a].rows.flat().length)[0]
+  resumeSet.innerHTML=`<div><small>${lastOpened!==undefined?'Last opened':'Continue collection'}</small><h2>${catalog[resume]}</h2></div><a href="${fragments[resume]}">Open binder →</a><a class="cta" href="${fragments[resume]}/quick">+ Quick add</a>`
+ }
  if(sortBook.selectedIndex===1)ids.sort((a,b)=>positionRatio(summary(b).count,sizes[b])-positionRatio(summary(a).count,sizes[a]))
  if(sortBook.selectedIndex===2)ids.sort((a,b)=>years[b]-years[a])
  const words=releaseFilter.value.trim().toLowerCase().split(/\s+/)
