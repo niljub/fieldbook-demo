@@ -265,6 +265,10 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
  #actions #binderMorePanel{display:flex;flex:0 0 100%;justify-content:flex-end;gap:6px;border-top:1px solid #a1aca1}
  #actions #binderMorePanel button:first-of-type{margin:0}
 }
+
+/* Native button naming keeps exact player/number/status available for
+   keyboard, speech and screen readers; decorative SVG text is not the label. */
+#cards .art .samplerCardAction {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* binder end */
 nav{height:66px}
 nav strong:before{content:"";display:inline-block;width:17px;height:23px;margin-right:9px;border:2px solid #ffc15a;box-shadow:-4px 3px #ffc15a;transform:skew(-12deg)}
@@ -1123,7 +1127,7 @@ function syncBinderActions(){
  reset.hidden=compact?!filtering:!!cards.childElementCount
  if(compact){
   reset.textContent=q.value&&f.selectedIndex?"Clear both":q.value?"Clear search":"Clear filter"
-  reset.setAttribute("aria-label","Clear search and filters")
+  reset.setAttribute("aria-label",q.value&&f.selectedIndex?"Clear both search and filters":reset.textContent)
  }else{
   reset.textContent="Clear search and filters";reset.removeAttribute("aria-label")
  }
@@ -1166,7 +1170,7 @@ let term=q.value.trim().toLowerCase().replace(/^#/,'')
 cards.innerHTML=rows.map((a,i)=>{
 let st=state(a),has=['Duplicates','Owned'].includes(st)
 if((f.selectedIndex&&st!==f.value&&!(f.value==='Owned'&&has)&&!(f.value==='Pending'&&a.includes(2)))||(term&&(/^\d+$/.test(term)?term!==code(i):!(code(i)+' '+player(i)+' '+teams[i%6]).toLowerCase().includes(term))))return ''
-return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art aria-label="Inspect ${player(i)}, #${code(i)}, ${teams[i%6]}, ${st}" onclick="detail(${i})">${list?'<small>#'+code(i)+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span>':art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
+return `<article data-pos="${i}" class="${list?'line':''} ${has?'':'empty'}"><button class=art onclick="detail(${i})">${list?'<span class="samplerCardAction">Inspect </span><small>#'+code(i)+'</small><b>'+player(i)+'</b><span>'+teams[i%6]+'</span><span class="samplerCardAction"> · '+st+'</span>':'<span class="samplerCardAction">Inspect #'+code(i)+' · '+player(i)+' · '+teams[i%6]+' · '+st+'</span>'+art(i)}</button><div class=info>${has?'✓ '+a.filter(x=>x!==2).length+' owned':st}${has&&a.includes(2)?' • pending':''}<button class="${has?'':'primary'}" aria-label="Add ${player(i)} base, #${code(i)}" onclick="add(${i})">+</button></div></article>`
 }).join('')
 const count=cards.childElementCount
 result.textContent=count?count+(count===1?' card':' cards'):f.selectedIndex===4&&!checked?'Verify your set to see missing cards.':q.value?'No matching cards.':f.value==='Missing'?'No missing cards.':f.value==='Duplicates'?'No extra copies.':'No cards in this view.'
@@ -2120,7 +2124,7 @@ function syncCatalogScope(){
  catalogFilterSummary.textContent=values.join(" · ")||"Entire catalog"
  catalogScopeClear.hidden=!values.length
  clearFacets.textContent=compact?"Reset all":"Reset filters"
- if(compact)clearFacets.setAttribute("aria-label","Reset query and filters")
+ if(compact)clearFacets.setAttribute("aria-label","Reset all query and filters")
  else clearFacets.removeAttribute("aria-label")
  if(changed&&scopeFocused&&(!compact||catalogScopeOpen)&&!active.closest("[hidden]"))active.focus({preventScroll:true})
  else if(changed&&!compact&&(active===catalogFilterToggle||active===catalogScopeClear))queryCard.focus({preventScroll:true})
