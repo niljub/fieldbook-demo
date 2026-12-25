@@ -186,6 +186,19 @@ dialog.trade{width:min(95vw,620px);padding:18px;max-height:95dvh;box-sizing:bord
   box-sizing:border-box;width:100%;min-width:0;min-height:44px;
   margin:5px 0 0;padding:8px;font:400 16px Archivo,system-ui,sans-serif;
 }
+/* Only adapters that offer explicit, versioned pending scope render this. */
+.stackReview .lines .pendingScope {
+ display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;
+ gap:3px 8px;margin:0 0 12px;padding:4px 0 8px 12px;border:0;
+ border-left:3px solid #cc7c27;text-transform:none;
+ font:600 13px/1.35 Archivo,system-ui,sans-serif;letter-spacing:0;
+}
+.stackReview .pendingScope input[type=checkbox] {
+ width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:#174c3c;
+}
+.stackReview .pendingScope small {
+ grid-column:2;text-transform:none;letter-spacing:0;font:400 12px/1.35 Archivo,system-ui,sans-serif;color:#495c4f;
+}
 /* Sticky selection summary is batch-local, not collection completion. */
 .stackReview.reviewing{scroll-padding-bottom:148px}
 .stackReview .batchProgress[hidden],.stackReview .nextChoice[hidden]{display:none}
@@ -799,6 +812,82 @@ main{padding-bottom:44px}
 #profile .recordChecklist{margin-top:24px}
 #profile .recordChecklist p{font-size:15px}
 @media(max-width:400px){#profile .recordPrimary{padding:14px}#profile #archive{width:100%}}
+
+/* Shared, fictional practice checklist in both landing views. */
+.practiceStory {margin-bottom:20px;}
+.practiceStory {border:0;gap:4%;align-items:start;}
+.practiceExplain > p {max-width:49ch;margin-bottom:20px;}
+.practiceSteps {list-style:none;padding:0;margin:0;counter-reset:practice-step;}
+.practiceSteps li {
+  counter-increment:practice-step;display:grid;grid-template-columns:32px minmax(0,1fr);
+  column-gap:10px;border-top:1px solid #c5cbbe;padding:13px 0;
+}
+.practiceSteps li::before {
+  content:counter(practice-step, decimal-leading-zero);
+  grid-row:1/3;font:700 25px/1 Barlow,sans-serif;letter-spacing:-.02em;color:#a23a1c;
+}
+.practiceSteps li strong {font-size:15px;line-height:1.35;}
+.practiceSteps li span {grid-column:2;font-size:14px;color:#455f54;line-height:1.4;margin-top:3px;}
+.practiceProof {min-width:0;}
+.practiceMeter {margin:15px 0 10px;}
+.practiceProof .practiceMeter > p:first-child {
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px;
+}
+.practiceMeter strong {font:700 34px/1 Barlow,sans-serif;color:var(--fb-ink);}
+.practiceProof .practiceMeter p span {margin:0;font-size:14px;}
+.practiceMeter progress {width:100%;height:11px;display:block;}
+.practiceMeta {font-size:13px;color:#455f54;margin:8px 0 10px;}
+.practiceRows {padding:0;margin:0;list-style:none;}
+.practiceRows li {
+  display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,auto);
+  align-items:center;gap:10px;border-top:1px solid #cecabe;padding:9px 0;
+}
+.practiceProof .practiceRows span {margin:0;}
+.practiceArt {width:44px;min-height:55px;display:grid;place-items:center;}
+.practiceArt svg {width:44px;max-width:100%;height:auto;}
+.practiceEmpty {border:1px dashed #7f9a8b;color:#455f54;}
+.practiceCard strong {display:block;}
+.practiceCard small {display:block;font-size:11px;letter-spacing:0;text-transform:none;font-weight:400;color:#455f54;}
+.practiceProof .practiceRows .practiceLabel {max-width:116px;font-size:13px;text-align:right;font-weight:700;line-height:1.3;}
+.practiceExtra {color:#7b4a0f;}
+.practiceMissing {color:#ac361a;}
+.practiceReview {border-top:1px solid #cecabe;padding-top:12px;}
+.practiceReview p {margin:0 0 9px;font-size:13px;font-weight:600;color:#455f54;}
+.practiceReview button {min-height:44px;}
+.practicePercent {margin-left:auto;font-size:16px;}
+.practiceMeter progress {
+  appearance:none;-webkit-appearance:none;border:0;
+  border-radius:2px;overflow:hidden;background:#d7dfd6;height:12px;
+}
+.practiceMeter progress::-webkit-progress-bar {background:#d7dfd6;}
+.practiceMeter progress::-webkit-progress-value {background:#166a52;}
+.practiceMeter progress::-moz-progress-bar {background:#166a52;}
+
+@media(max-width:740px){
+  .practiceStory {grid-template-columns:1fr;gap:0;}
+  .practiceExplain > p {font-size:15px;margin-bottom:14px;}
+  .practiceSteps li {padding:10px 0;}
+  .practiceProof {margin-top:12px;}
+  .practiceRows li {grid-template-columns:34px minmax(0,1fr) minmax(0,auto);gap:8px;}
+  .practiceArt {width:34px;min-height:43px;}
+  .practiceArt svg {width:34px;}
+  .practiceProof .practiceRows .practiceLabel {font-size:12px;max-width:85px;}
+}
+.practiceProof #practice{margin:0;}
+.practiceProof #practiceStatus{margin:0 0 9px;}
+/* Do not inherit the sampler's legacy global wordmark styling on strong tags. */
+.practiceStory strong{font:700 15px/1.35 Archivo,sans-serif;letter-spacing:0;margin:0;}
+.practiceStory strong::before{content:none;}
+.practiceStory .practiceMeter strong{font:700 34px/1 Barlow,sans-serif;}
+.practiceProof .practiceMeter > p:first-child{
+  display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px;
+}
+.practicePercent{margin:0;text-align:right;}
+@media(max-width:420px){
+  .practiceProof .practiceMeter > p:first-child{grid-template-columns:1fr max-content;row-gap:3px;}
+  .practiceProof .practiceMeter > p:first-child span{grid-row:2;grid-column:1/-1;}
+  .practicePercent{grid-column:2;grid-row:1;}
+}
 /* end shell css */</style>
 <!-- shell html -->
 <header id="mast"><nav aria-label="Primary">
@@ -813,11 +902,13 @@ main{padding-bottom:44px}
 <div class="buttons"><a class="cta" id="startDemo" href="#sample-coastal/Base">Explore the sample collection →</a><button id="startEmpty">Start with an empty collection</button></div>
 <div class="caption">Fictional cards · Saved on this device · No sign-up</div></div>
 <div class="cover" aria-hidden="true"><div id="fan"></div><small>Fieldbook &nbsp; / &nbsp; Sample series &nbsp; 01—03</small></div></section>
-<section class="story">
-<div><small>Inside the binder</small><h2>One number. Every copy.</h2><p>Enter a stack by printed number. Keep each parallel and serial separate. Two copies of #2 fill one slot and leave one spare.</p>
-<p>Check your stack before marking gaps as missing. Until you verify a set, blank slots stay unchecked.</p><a href="#collection">Open the collection →</a></div>
-<div class="proof"><small>Coastal League &nbsp; / &nbsp; Practice checklist</small><div id="sampleRows"></div>
-<button id="practice">Verify these three</button><span id="practiceStatus" role="status">Practice only · No changes saved</span></div></section>
+<section class="story practiceStory" aria-labelledby="practice-title">
+<div class="practiceExplain"><small>Inside the binder</small><h2 id="practice-title">One number. Every copy.</h2><p>Two copies of the same card fill one position, not two. Fieldbook distinguishes the card you collect from the copies you own.</p>
+<ol class="practiceSteps"><li><strong>Find the printed number</strong><span>Choose the checklist, then the exact design and finish.</span></li><li><strong>Record each copy</strong><span>Keep parallels, serial numbers and extra copies separate.</span></li><li><strong>Review the binder</strong><span>Only confirmed gaps belong on your missing list.</span></li></ol><a href="#collection">Open the collection →</a></div>
+<div class="proof practiceProof"><small>Practice checklist · No changes saved</small>
+<div class="practiceMeter"><p><strong>2 / 3</strong><span>positions recorded</span><b class="practicePercent">67%</b></p><progress value="2" max="3" aria-label="Practice positions recorded"></progress><p class="practiceMeta">3 physical copies · 1 extra</p></div>
+<ul id="sampleRows" class="practiceRows" aria-label="Three sample checklist positions"></ul>
+<div class="practiceReview"><p id="practiceStatus" role="status">0 verified missing · 1 unchecked</p><button id="practice" type="button" aria-pressed="false">Verify these three</button></div></div></section>
 <div class="strip"><h2>On the checklist</h2><a href="#catalog">Browse all →</a></div>
 <div id="shelf"></div>
 </main>
@@ -1101,7 +1192,7 @@ function copyFields(host,{german=false,condition='',serial,limit,compact=false}=
  return id
 }
 // Framework-independent review tray. The host owns identity, receipts and persistence.
-function reviewTray({title, lookup, commit, german=false, scope=title, incomplete=false}) {
+function reviewTray({title, lookup, commit, german=false, scope=title, incomplete=false, owner}) {
  const t=(a,b)=>german?b:a
  const dialog=document.createElement('dialog')
  dialog.className='tray stackReview'
@@ -1122,7 +1213,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
   lines.before(guide)
   field.setAttribute('aria-describedby',guide.id)
  }
- let entries=[],waiting=false
+ let entries=[],waiting=false,life
  function updateProgress(){
   progress.hidden=!entries.length
   if(!entries.length)return
@@ -1143,9 +1234,16 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
  const key='fieldbook:batch:'+scope,discard=get('.discard')
  let draft={}
  try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch{}
+ // A checklist affirmation is only valid for this selected pending
+ // option and the exact active version supplied by the host.
+ function affirmed(row){
+  const v=row.options[row.select.value]
+  return v?.pendingChoice&&v.pendingScope?.version&&row.scopeVersion===v.pendingScope.version?row.scopeVersion:undefined
+ }
  function persist(){
+  if(life&&!life.alive())return
   discard.hidden=!field.value
-  draft={numbers:field.value,explicit:incomplete,rows:entries.map(({select,options,serial,clueText})=>({id:options[select.value]?.id,serial:serial.value,...(clueText&&(!select.value||options[select.value]?.pendingChoice)?{clue:clueText}:{})}))}
+  draft={numbers:field.value,explicit:incomplete,rows:entries.map(row=>({id:row.options[row.select.value]?.id,serial:row.serial.value,...(row.clueText&&(!row.select.value||row.options[row.select.value]?.pendingChoice)?{clue:row.clueText}:{}),...(affirmed(row)?{scopeVersion:affirmed(row)}:{})}))}
   try{if(field.value)sessionStorage.setItem(key,JSON.stringify(draft));else sessionStorage.removeItem(key)}catch{note.textContent=t('Draft storage unavailable','Entwurf nicht gesichert')}
  }
  function forget(){
@@ -1159,8 +1257,10 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
  field.oninput=()=>{reset();persist()}
  get('.cancel').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(waiting)e.preventDefault()}
- dialog.onclose=()=>dialog.remove()
+ dialog.onclose=()=>{life?.release();dialog.remove()}
  document.body.append(dialog)
+ life=owner?.(dialog)
+ if(life?.signal.aborted)return
  dialog.showModal()
  field.focus()
  get('form').onsubmit=async e=>{
@@ -1173,16 +1273,24 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
   waiting=true;discard.disabled=true;go.disabled=true;nextChoice.disabled=true;field.readOnly=true;get('.cancel').disabled=true
   try{
    if(entries.length){
-    const selected=entries.map(({options,select,serial,clueText})=>({...options[select.value],serial:serial.value?Number(serial.value):undefined,...(options[select.value]?.pendingChoice&&clueText?.trim()?{clue:clueText.trim()}:{})}))
+    const selected=entries.map(row=>({...row.options[row.select.value],serial:row.serial.value?Number(row.serial.value):undefined,...(row.options[row.select.value]?.pendingChoice&&row.clueText?.trim()?{clue:row.clueText.trim()}:{}),...(affirmed(row)?{pendingChecklistVersion:affirmed(row)}:{})}))
     if(entries.some(x=>x.select.value===''))return
     lines.inert=true
-    await commit(selected);forget()
+    await commit(selected,life)
+    if(life&&(!await life.ready()||!life.canNotify()))return
+    forget()
     dialog.close()
     return
    }
    note.textContent=t('Checking…','Prüfe …')
    const unique=[...new Set(numbers)],found=new Map()
-   for(let i=0;i<unique.length;i+=5)await Promise.all(unique.slice(i,i+5).map(async n=>found.set(n,await lookup(n))))
+   for(let i=0;i<unique.length;i+=5){
+    await Promise.all(unique.slice(i,i+5).map(async n=>found.set(n,await lookup(n,life))))
+    if(life&&(!await life.ready()||!life.canNotify()))return
+   }
+   // Only one final private-session check per reviewed batch, not a
+   // separate round trip for every number. Portable adapter has no owner.
+   if(life)await life.confirm()
    const missing=unique.filter(n=>!found.get(n).length)
    if(missing.length){
     note.textContent=t('No exact match. Correct or log separately as pending','Kein Treffer. Korrigieren oder einzeln als ungeklärt erfassen')+' · '+missing.join(', ')
@@ -1214,12 +1322,16 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
     picker.append(face,select)
     label.append(picker);lines.append(label)
     const host=document.createElement('div');lines.append(host)
-    const row={options,select,clueText:""}
+    const row={options,select,clueText:"",scopeVersion:undefined}
     // A legacy single-match draft may have been selected by the browser.
     const restore=incomplete&&!draft.explicit?undefined:draft.rows?.[i]
     if(typeof restore?.clue==='string'&&restore.clue.length<=240&&!/[\r\n\0]/.test(restore.clue))row.clueText=restore.clue
     const index=options.findIndex(v=>v.id===restore?.id)
-    if(index>=0)select.value=String(index)
+    if(index>=0){
+     select.value=String(index)
+     if(options[index].pendingChoice&&options[index].pendingScope?.version===restore?.scopeVersion)
+      row.scopeVersion=restore.scopeVersion
+    }
     function display(value){
      face.textContent=select.selectedOptions[0].text
      const v=options[select.value]
@@ -1236,11 +1348,24 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
       clue.value=row.clueText
       clue.oninput=()=>{row.clueText=clue.value;persist()}
       label.append(clue);host.append(label)
+      if(v.pendingScope?.version){
+       const scopeLabel=document.createElement('label'),check=document.createElement('input'),wording=document.createElement('span'),help=document.createElement('small')
+       scopeLabel.className='pendingScope'
+       check.type='checkbox';check.name='pending-scope'
+       const caption=t('I know this is in ','Ich weiß, dass diese Karte dazugehört: ')+v.pendingScope.label
+       check.setAttribute('aria-label',caption+' · '+badge.innerText.replace(/\s+/g,' '))
+       help.id='batch-scope-help-'+i;check.setAttribute('aria-describedby',help.id)
+       check.checked=affirmed(row)!==undefined
+       wording.textContent=caption
+       const explain=()=>{help.textContent=check.checked?t('Only this checklist’s review is affected.','Nur diese Checkliste ist von der Prüfung betroffen.'):t('Release known, checklist unknown.','Edition bekannt, Checkliste unbekannt.')}
+       explain();check.onchange=()=>{row.scopeVersion=check.checked?v.pendingScope.version:undefined;explain();persist()}
+       scopeLabel.append(check,wording,help);host.append(scopeLabel)
+      }
      }
     }
     display(index>=0?restore.serial:undefined)
     row.display=display
-    select.onchange=()=>{if(select.value&&!options[select.value]?.pendingChoice)row.clueText="";display();updateProgress();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
+    select.onchange=()=>{row.scopeVersion=undefined;if(select.value&&!options[select.value]?.pendingChoice)row.clueText="";display();updateProgress();persist();if(!row.serial.disabled&&document.activeElement===select)row.serial.scrollIntoView({block:'nearest'})}
     return row
    })
    note.textContent=incomplete?t('Pending cards stay out of completion and require review.','Ungeklärte Karten zählen erst nach der Zuordnung.'):t('Check each variant. Pending copies require review.','Jede Variante prüfen. Ungeklärte Karten müssen zugeordnet werden.')
@@ -1251,7 +1376,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
     fill.type='button'
     fill.textContent=t('Fill empty rows with Base','Leere Zeilen mit Base füllen')
     fill.onclick=()=>{
-     for(const row of eligible)if(!row.select.value){row.select.value=String(row.options.findIndex(v=>v.base));row.clueText="";row.display()}
+     for(const row of eligible)if(!row.select.value){row.select.value=String(row.options.findIndex(v=>v.base));row.clueText="";row.scopeVersion=undefined;row.display()}
      updateProgress();persist()
      note.textContent=t('Unambiguous Base choices filled. Review before saving.','Eindeutige Base-Varianten ergänzt. Bitte prüfen.')
     }
@@ -1260,6 +1385,7 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
    updateProgress();persist();const first=entries.find(x=>x.select.value==='')
    if(first)first.select.focus()
   }catch(err){
+   if(life&&(!await life.ready()||!life.canNotify()))return
    if(err.status===409){
     // Catalog conflict invalidates all variant choices/serials, but the
     // physical-card clue is not a catalog assertion. Keep it as an
@@ -1277,15 +1403,17 @@ function reviewTray({title, lookup, commit, german=false, scope=title, incomplet
 }
 
 // One copy at a time. A lookup never selects a candidate.
-function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[],single=false,dismiss}){
+function inspectPending({title,items,lookup,commit,finish,german=false,finder=false,pending,prepare,scopeOptions=[],single=false,dismiss,owner}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray inspection'+(single?' singleInspection':'')
  d.setAttribute('aria-label',finder?t('Find a card','Karte finden'):t('Pending review','Zuordnung prüfen'))
  document.body.append(d)
- let busy=false,epoch=0,changed=false
+ let busy=false,epoch=0,changed=false,life
  d.oncancel=e=>{if(busy)e.preventDefault()}
- d.onclose=()=>{epoch++;d.remove();if(changed)finish(false);else dismiss?.()}
+ d.onclose=()=>{epoch++;const notify=!life||life.canNotify();life?.release();d.remove();if(notify){if(changed)finish(false);else dismiss?.()}}
+ life=owner?.(d)
+ if(life?.signal.aborted)return
  function render(message=''){
   const item=items[0]
   d.innerHTML='<form><small></small><h2></h2><p class="source"></p><p role="status"></p><section></section><p role="alert"></p><footer><button type="submit"></button><button type="button" class="skip"></button><button type="button" class="leave"></button></footer></form>'
@@ -1305,7 +1433,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
   d.scrollTop=0
   if(!item){
    ok.textContent=t('Review checklist','Zur Prüfung')
-   form.onsubmit=e=>{e.preventDefault();changed=false;d.close();finish(true)}
+   form.onsubmit=e=>{e.preventDefault();if(life&&!life.canNotify())return;changed=false;d.close();finish(true)}
    ok.focus();return
   }
   $('.source').textContent=item.source
@@ -1393,7 +1521,8 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    if(scopePanel&&offset===0)scopePanel.open=false
    try{
     const searchScope={release_id:scopeRelease?.value||"",kind:scopeGroup?.value||""}
-    const result=await lookup(item,n,clues,offset,snapshot,searchScope)
+    const result=await lookup(item,n,clues,offset,snapshot,searchScope,life)
+    if(life&&(!await life.ready()||!life.canNotify()))return
     const local=Array.isArray(result)
     const candidates=local?result.slice(offset,offset+12):result.items
     const total=local?result.length:result.total
@@ -1446,9 +1575,11 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
        if(!area.value.trim()){note.textContent=t('Add the clues you know.','Bitte Angaben ergänzen.');area.focus();return}
        busy=true;form.inert=true
        try{
-        await pending(area.value.trim(),readScope?.())
+        await pending(area.value.trim(),readScope?.(),life)
+        if(life&&(!await life.ready()||!life.canNotify()))return
         changed=true;d.close()
        }catch{
+        if(life&&(!await life.ready()||!life.canNotify()))return
         note.textContent=t('Save not confirmed. Close and check the binder.','Speichern nicht bestätigt. Schließen und Bestand prüfen.')
         changed=true;ok.disabled=true;back.disabled=true
        }finally{busy=false;form.inert=false}
@@ -1511,7 +1642,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
      }
     }
     choices.scrollTop=0;choices.querySelector('input').focus()
-   }catch(err){if(token===epoch&&d.open){note.textContent=err?.status===409?t('Catalog changed. Reopen and search again.','Katalog geändert. Neu laden und erneut suchen.'):t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.');find.focus()}}
+   }catch(err){if(life&&(!await life.ready()||!life.canNotify()))return;if(token===epoch&&d.open){note.textContent=err?.status===409?t('Catalog changed. Reopen and search again.','Katalog geändert. Neu laden und erneut suchen.'):t('Lookup failed. Retry.','Suche fehlgeschlagen. Erneut versuchen.');find.focus()}}
   }
   find.onclick=()=>search()
   if(item.number)search();else input.focus()
@@ -1522,11 +1653,13 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
    if(condition.length>64||/[\r\n\0]/.test(condition)){note.textContent=t('Use up to 64 characters.','Maximal 64 Zeichen.');return}
    busy=true;form.inert=true
    try{
-    const warning=await commit(item,selected,{condition,serial:serial?Number(serial):undefined})
+    const warning=await commit(item,selected,{condition,serial:serial?Number(serial):undefined},life)
+    if(life&&(!await life.ready()||!life.canNotify()))return
     changed=true;items.shift()
     if(finder||single){d.close();return}
     render(warning||t('Copy saved.','Exemplar gespeichert.'))
    }catch{
+    if(life&&(!await life.ready()||!life.canNotify()))return
     changed=true
     note.textContent=t('Could not confirm. Close and reopen to check the latest copy.','Speichern nicht bestätigt. Schließen und aktuellen Stand prüfen.')
     body.inert=true;ok.disabled=true;skip.disabled=true
@@ -1537,7 +1670,7 @@ function inspectPending({title,items,lookup,commit,finish,german=false,finder=fa
 }
 
 // Local output only. Re-read before preview and again on every action.
-function checklistSheet({title,read,german=false,refresh}){
+function checklistSheet({title,read,german=false,refresh,owner}){
  const t=(en,de)=>german?de:en
  const d=document.createElement('dialog')
  d.className='tray sheet'
@@ -1556,14 +1689,18 @@ function checklistSheet({title,read,german=false,refresh}){
  const paper=document.createElement('pre')
  paper.className='fieldPrint';paper.hidden=true
  document.body.append(paper)
- d.onclose=()=>{paper.remove();d.remove();if(stale)refresh?.()}
+ let life
+ d.onclose=()=>{const notify=!life||life.canNotify();life?.release();paper.remove();d.remove();if(stale&&notify)refresh?.()}
+ life=owner?.(d,()=>{paper.textContent='';paper.remove()})
+ if(life?.signal.aborted)return
  d.showModal()
  close.focus()
  async function check(action){
   copy.disabled=print.disabled=true
   status.textContent=t('Checking…','Stand wird geprüft …')
   try{
-   const text=await read()
+   const text=await read(life)
+   if(life&&(!await life.ready()||!life.canNotify()))return
    if(!d.open)return
    if(current!==undefined&&current!==text)throw Error()
    current=text
@@ -1572,14 +1709,15 @@ function checklistSheet({title,read,german=false,refresh}){
    status.textContent=t('Only this checklist. No private notes.','Nur diese Checkliste. Keine privaten Notizen.')
    copy.disabled=print.disabled=false
    if(action==='copy'){
-    try{await navigator.clipboard.writeText(text);status.textContent=t('Copied','Kopiert')}
-    catch{area.focus();area.select();status.textContent=t('Selected. Copy manually.','Markiert. Bitte manuell kopieren.')}
+    try{await navigator.clipboard.writeText(text);if(!life||life.alive())status.textContent=t('Copied','Kopiert')}
+    catch{if(life&&!life.canNotify())return;area.focus();area.select();status.textContent=t('Selected. Copy manually.','Markiert. Bitte manuell kopieren.')}
    }
    if(action==='print'){
     paper.textContent=text
     try{window.print()}finally{paper.textContent=''}
    }
   }catch{
+   if(life&&(!await life.ready()||!life.canNotify()))return
    stale=true;area.hidden=true;area.value=''
    status.textContent=t('List unavailable or changed. Close and check again.','Stand geändert oder nicht verfügbar. Schließen und erneut prüfen.')
   }
@@ -1590,7 +1728,7 @@ function checklistSheet({title,read,german=false,refresh}){
 }
 
 // Both adapters return only public catalog labels and counts. Never serialize the snapshot.
-function tradeSheet({read,german=false}){
+function tradeSheet({read,german=false,owner}){
  const t=(a,b)=>german?b:a
  const d=document.createElement('dialog')
  d.className='tray trade'
@@ -1607,7 +1745,7 @@ function tradeSheet({read,german=false}){
  const get=s=>d.querySelector(s)
  const [sport,set]=d.querySelectorAll('select'),[extra,missing]=d.querySelectorAll('.tradeModes button')
  const [copy,file,retry]=d.querySelectorAll('.tradeTools button'),status=get('[role=status]'),rows=get('.tradeRows')
- let snapshot,gaps=false,body='',busy=false
+ let snapshot,gaps=false,body='',busy=false,life
  const append=(el,tag,text)=>{const node=document.createElement(tag);node.textContent=text;el.append(node)}
  function lock(value){
   busy=value
@@ -1661,7 +1799,8 @@ function tradeSheet({read,german=false}){
   if(busy)return
   lock(true);status.textContent=t('Checking…','Prüfe …')
   try{
-   const fresh=await read()
+   const fresh=await read(life)
+   if(life&&(!await life.ready()||!life.canNotify()))return
    if(!d.open)return
    if(!action){
     snapshot=fresh
@@ -1673,8 +1812,8 @@ function tradeSheet({read,german=false}){
    }
    if(JSON.stringify(snapshot)!==JSON.stringify(fresh))throw Error()
    if(action==='copy'){
-    try{await navigator.clipboard.writeText(body);status.textContent=t('Copied.','Kopiert.')}
-    catch{status.textContent=t('Clipboard unavailable. Save .txt instead.','Zwischenablage nicht verfügbar. Als .txt speichern.')}
+    try{await navigator.clipboard.writeText(body);if(!life||life.alive())status.textContent=t('Copied.','Kopiert.')}
+    catch{if(life&&!life.canNotify())return;status.textContent=t('Clipboard unavailable. Save .txt instead.','Zwischenablage nicht verfügbar. Als .txt speichern.')}
    }else{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}))
@@ -1682,6 +1821,7 @@ function tradeSheet({read,german=false}){
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);status.textContent=t('Download requested.','Download angefordert.')
    }
   }catch{
+   if(life&&(!await life.ready()||!life.canNotify()))return
    snapshot=null;reset()
    status.textContent=t('Collection changed or unavailable. Refresh before exporting.','Stand geändert oder nicht verfügbar. Vor dem Export aktualisieren.')
   }finally{lock(false)}
@@ -1692,8 +1832,11 @@ function tradeSheet({read,german=false}){
  get('.cancel').onclick=()=>d.close()
  const close=()=>d.close()
  window.addEventListener('hashchange',close)
- d.onclose=()=>{window.removeEventListener('hashchange',close);d.remove()}
- document.body.append(d);d.showModal();reset();run()
+ d.onclose=()=>{life?.release();window.removeEventListener('hashchange',close);d.remove()}
+ document.body.append(d)
+ life=owner?.(d,()=>window.removeEventListener('hashchange',close))
+ if(life?.signal.aborted)return
+ d.showModal();reset();run()
 }
 /* end tray js */
 function copyEdit(i,j){
@@ -1981,9 +2124,10 @@ startEmpty.onclick=()=>{
  save();location.hash='#collection'
 }
 function preview(checked){
- sampleRows.innerHTML=['Owned','1 extra copy',checked?'Missing':'Unchecked'].map((status,i)=>`<div>${artAt(0,i)}<b>#${i+1} · ${sampleIdentity(i,0).player}</b><span>${status}</span></div>`).join('')
+ sampleRows.innerHTML=['Owned','1 extra copy',checked?'Missing':'Unchecked'].map((status,i)=>`<li><span class="practiceArt${i===2?' practiceEmpty':''}"${i===2?' aria-hidden="true"':''}>${i===2?'—':artAt(0,i)}</span><span class="practiceCard"><strong>#${i+1}</strong><small>${['1 copy','2 copies','0 copies'][i]}</small></span><span class="practiceLabel${i===1?' practiceExtra':i===2&&checked?' practiceMissing':''}">${status}</span></li>`).join('')
  practice.textContent=checked?'Reset practice':'Verify these three'
- practiceStatus.textContent=checked?'1 verified gap · #3 Theo Park':'Practice only · No changes saved'
+ practice.setAttribute('aria-pressed',String(checked))
+ practiceStatus.textContent=checked?'1 verified gap · 0 unchecked':'0 verified missing · 1 unchecked'
  practice.onclick=()=>preview(!checked)
 }
 preview(false)
