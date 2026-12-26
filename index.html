@@ -953,6 +953,19 @@ main{padding-bottom:44px}
  #mobileScopeFacets select{width:100%;min-width:0;display:block;background:#fffdf6;margin-top:7px;font-size:16px;font-weight:400;letter-spacing:0;min-height:46px;padding-inline:6px}
  #catalogFilterPanel #sportChips button{min-height:44px}
 }
+
+/* Empty collector's direct, exact number entry. Existing tracked resumes stay unchanged. */
+#resumeSet:has(.firstCardSearch){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:end;gap:22px}
+#resumeSet:has(.firstCardSearch)>div{margin:0;width:auto}
+#resumeSet:has(.firstCardSearch)>div p{margin:8px 0 0;max-width:39ch}
+.firstCardSearch{min-width:0;margin:0}
+.firstCardSearch>label{display:block;color:#ffca72;margin-bottom:6px;line-height:1.3}
+.firstCardSearch>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.firstCardSearch input{min-width:0;width:100%;margin:0;background:#fffdf6;color:#103c32;border:1px solid #d5dacd;min-height:44px;font-size:16px}
+#resumeSet .firstCardSearch button{padding:10px 12px;min-height:44px;white-space:nowrap;font-size:14px}
+.firstCardSearch>p{margin:8px 0 0;font-size:13px;line-height:1.4;color:#fffdf3}
+.firstCardSearch :focus-visible{outline:2px solid #ffca72;outline-offset:3px}
+@media(max-width:740px){#resumeSet:has(.firstCardSearch){grid-template-columns:1fr;gap:14px}}
 /* Portable synthetic practice only; no shared private layout changes. */
 #communityPractice{padding-top:27px}
 #communityPractice h1{margin-bottom:20px}
@@ -2527,7 +2540,8 @@ hits.onclick=e=>{
  if(link)history.replaceState({shown,index:[...hits.children].indexOf(link),y:scrollY,catalogScopeOpen:mobileScope&&catalogScopeOpen},'')
 }
 function searchIndex(){
- const term=queryCard.value.trim().toLowerCase().replace(/^#/,'')
+ const raw=queryCard.value.trim().toLowerCase(),term=raw.replace(/^#/,'')
+ const numberOnly=!browse&&raw.startsWith('#')
  byCard.setAttribute('aria-pressed',String(!browse))
  bySet.setAttribute('aria-pressed',String(browse))
  searchCaption.textContent=browse?'Release name':'Card or player'
@@ -2543,7 +2557,7 @@ function searchIndex(){
  if(browse){if((name+' '+sports[s]).toLowerCase().includes(term.replace('soccer','football')))matches.push(s);return}
  db.sets[s].rows.forEach((copies,i)=>{
  const {player,team}=sampleIdentity(i,s),n=code(i,s),exact=n.toLowerCase()===term
- if(term&&!exact&&!(player+' '+team+' '+name+' '+sports[s]).toLowerCase().includes(term.replace('soccer','football')))return
+ if(numberOnly?!exact:term&&!exact&&!(player+' '+team+' '+name+' '+sports[s]).toLowerCase().includes(term.replace('soccer','football')))return
  matches.push({player,team,n,s,i,name,copies,exact})
  })})
  if(browse){
@@ -2732,7 +2746,21 @@ function libraryPage(){
  el('mineCount').textContent=String(trackedCount)
  sortBook.hidden=empty
  el('book').querySelector('.strip h2').textContent=empty?'Choose a release':mine.checked?'My checklists':'All checklists'
- if(empty)resumeSet.innerHTML='<div><small>Your first card</small><h2>Which set is it from?</h2>Choose a release below, then tap + on a card or use Quick add for a stack.</div><a class="cta" href="#catalog">Find by number →</a>'
+ if(empty){
+  // The number draft exists only in this page's DOM. Re-rendering the empty
+  // shelf or browser back never writes it to collector storage.
+  const prior=resumeSet.querySelector('#firstNumber')?.value||''
+  resumeSet.innerHTML='<div><small>Your first card</small><h2>Which set is it from?</h2><p>Enter the printed number, or choose a release below to add a stack.</p></div><form class="firstCardSearch"><label for="firstNumber">Printed number</label><div><input id="firstNumber" maxlength="64" required autocomplete="off" placeholder="#61 or NF-01" aria-describedby="firstNumberHint"><button class="cta" type="submit">Find card →</button></div><p id="firstNumberHint">If several releases match, choose the correct set and printing before saving.</p></form>'
+  const field=resumeSet.querySelector('#firstNumber'),form=resumeSet.querySelector('form')
+  field.value=prior
+  field.oninput=()=>field.setCustomValidity('')
+  form.onsubmit=event=>{
+   event.preventDefault()
+   const number=field.value.trim().replace(/^#/,'').trim()
+   if(!number){field.setCustomValidity('Enter the printed card number.');field.reportValidity();return}
+   location.hash='#catalog?'+new URLSearchParams({queryCard:'#'+number})
+  }
+ }
  else {
   // The default/imported selected set is not proof of a real binder visit.
   const lastOpened=recents.find(i=>Number.isInteger(i)&&catalog[i])
